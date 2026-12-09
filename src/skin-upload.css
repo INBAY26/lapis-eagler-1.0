@@ -22,7 +22,7 @@
 }
 
 .skin-model-option {
-  min-height: 28px;
+  min-height: 32px;
   padding: 5px 8px;
   border-radius: 5px;
   border: 1px solid var(--line);
@@ -44,6 +44,14 @@
   color: #fff;
   border-color: color-mix(in srgb, var(--accent) 44%, transparent);
   background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.skin-model-hint {
+  margin: 4px 0 0;
+  color: var(--muted-2);
+  font-size: 7.5px;
+  line-height: 1.3;
+  text-align: center;
 }
 
 .skin-actions {
