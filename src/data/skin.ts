@@ -31,8 +31,8 @@ export const SKIN_FACES: Record<SkinPart, Record<SkinFace, [number, number]>> = 
   armL: {
     front: [36, 52],
     back: [44, 52],
-    right: [32, 52],
-    left: [40, 52],
+    right: [40, 52],
+    left: [32, 52],
     top: [36, 48],
     bottom: [40, 48],
   },
@@ -47,8 +47,8 @@ export const SKIN_FACES: Record<SkinPart, Record<SkinFace, [number, number]>> = 
   legL: {
     front: [20, 52],
     back: [28, 52],
-    right: [16, 52],
-    left: [24, 52],
+    right: [24, 52],
+    left: [16, 52],
     top: [20, 48],
     bottom: [24, 48],
   },
