@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { BuildRecord, EaglerVersion } from '../types';
-import { OVERLAY_MODULE_IDS } from '../data/modules';
 import { Gem } from './Gem';
 import { Icon } from './Icon';
+import '../client-dock.css';
 
 export function ClientWindow({
   build,
@@ -47,11 +47,13 @@ export function ClientWindow({
     setSession((value) => value + 1);
   };
 
-  const serverLabel = build.server ? build.server.replace(/^wss?:\/\//, '') : '';
-  const liveModules = build.modules.filter((module) =>
-    OVERLAY_MODULE_IDS.includes(module.id),
-  ).length;
-  const profileModules = build.modules.length - liveModules;
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
 
   return (
     <div
@@ -67,55 +69,25 @@ export function ClientWindow({
         } as CSSProperties
       }
     >
-      <div className="client-chrome">
-        <div className="client-brand">
-          <span className="client-gem">
-            <Gem size={24} />
-          </span>
-          <span className="client-wordmark">
-            LAPIS <b>CLIENT</b>
-          </span>
-          <span className="client-version">{version.id}</span>
-          <span className="client-modified">
-            {version.lab ? 'COMMUNITY LAB' : 'MODIFIED BUILD'}
-          </span>
-        </div>
-
-        <div className="client-meta">
-          <span className="client-meta-id">{build.id}</span>
-          <span>
-            <Icon name="sliders" size={11} /> {liveModules} live · {profileModules} profile
-          </span>
-          <span>
-            <Icon name="puzzle" size={11} /> {build.mods.length} in library
-          </span>
-          {serverLabel && (
-            <span className="client-server">
-              <Icon name="globe" size={11} /> {serverLabel}
-            </span>
-          )}
-        </div>
-
-        <div className="client-actions">
-          <button
-            type="button"
-            className="client-btn"
-            onClick={reload}
-            title="Restart client"
-            aria-label="Restart client"
-          >
-            <Icon name="refresh" size={14} />
-          </button>
-          <button
-            type="button"
-            className="client-btn client-btn--close"
-            onClick={onClose}
-            aria-label="Close client"
-          >
-            <Icon name="x" size={14} />
-            <span>Close</span>
-          </button>
-        </div>
+      <div className="client-dock">
+        <button
+          type="button"
+          className="client-btn"
+          onClick={reload}
+          title="Restart client"
+          aria-label="Restart client"
+        >
+          <Icon name="refresh" size={14} />
+        </button>
+        <button
+          type="button"
+          className="client-btn client-btn--close"
+          onClick={onClose}
+          title="Close client"
+          aria-label="Close client"
+        >
+          <Icon name="x" size={14} />
+        </button>
       </div>
 
       <div className="client-stage">
