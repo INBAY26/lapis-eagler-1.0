@@ -7,7 +7,7 @@
     "dev": "vite --host 0.0.0.0 --port 3000",
     "build": "tsc --noEmit && vite build",
     "build:full": "npm run build && node scripts/copy-clients.mjs",
-    "prepare-clients": "node scripts/prepare-clients.mjs",
+    "prepare-clients": "node scripts/prepare-clients.mjs && node scripts/apply-theme.mjs",
     "build:sites": "node scripts/build-sites.mjs",
     "build:sites:seed": "node scripts/build-sites.mjs --seed",
     "seed:clients": "node scripts/seed-clients.mjs",
