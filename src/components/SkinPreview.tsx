@@ -1,13 +1,16 @@
 import { useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { DEFAULT_SKIN } from '../data/skin';
+import type { SkinModelId } from '../data/skin';
 import { SkinModel } from './SkinModel';
 import { useStoredState } from '../lib/storage';
 import { Icon } from './Icon';
+import { cx } from '../lib/utils';
 import '../skin-upload.css';
 
 export function SkinPreview({ capeOn }: { name: string; capeOn: boolean }) {
   const [custom, setCustom] = useStoredState<string>('lapis.skin', '');
+  const [model, setModel] = useStoredState<SkinModelId>('lapis.skin.model', 'classic');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -63,7 +66,11 @@ export function SkinPreview({ capeOn }: { name: string; capeOn: boolean }) {
 
   return (
     <div className="skin-preview">
-      <SkinModel skin={custom || DEFAULT_SKIN} capeOn={capeOn} />
+      <SkinModel
+        skin={custom || DEFAULT_SKIN}
+        capeOn={capeOn}
+        model={custom ? model : 'classic'}
+      />
 
       <input
         ref={inputRef}
@@ -73,6 +80,30 @@ export function SkinPreview({ capeOn }: { name: string; capeOn: boolean }) {
         onChange={upload}
         aria-label="Upload a skin"
       />
+
+      {custom && (
+        <div className="skin-model" role="group" aria-label="Arm model">
+          <span className="skin-model-label">ARM MODEL</span>
+          <button
+            type="button"
+            className={cx('skin-model-option', model === 'classic' && 'is-active')}
+            aria-pressed={model === 'classic'}
+            onClick={() => setModel('classic')}
+            title="4 pixel arms, like Steve"
+          >
+            CLASSIC
+          </button>
+          <button
+            type="button"
+            className={cx('skin-model-option', model === 'slim' && 'is-active')}
+            aria-pressed={model === 'slim'}
+            onClick={() => setModel('slim')}
+            title="3 pixel arms, like Alex"
+          >
+            SLIM
+          </button>
+        </div>
+      )}
 
       <div className="skin-actions">
         <button
