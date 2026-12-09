@@ -26,6 +26,17 @@ export function ClientWindow({
     setSessionSrc(launchUrl);
   }, [launchUrl]);
 
+  // Hand focus back to the launcher when the frame closes so keyboard users
+  // are not dropped on the document body.
+  useEffect(
+    () => () => {
+      requestAnimationFrame(() => {
+        document.querySelector<HTMLButtonElement>('.btn-play')?.focus();
+      });
+    },
+    [],
+  );
+
   useEffect(() => {
     setSlow(false);
     const timer = window.setTimeout(() => setSlow(true), 12000);
