@@ -1,0 +1,104 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  # The repository starts with a small bootstrap archive because the four game
+  # clients are 22-75 MiB each. This job restores the source once, commits it,
+  # and removes the archive. Later runs skip the restore. It is the only job
+  # with write access.
+  bootstrap:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Restore project source
+        if: ${{ !hashFiles('src/App.tsx') }}
+        run: |
+          cat bootstrap/source.tar.gz.b64.* > /tmp/source.tar.gz.b64
+          base64 -d /tmp/source.tar.gz.b64 > /tmp/source.tar.gz
+          mkdir -p /tmp/source
+          tar -xzf /tmp/source.tar.gz -C /tmp/source
+          cp -a /tmp/source/. .
+          rm -rf bootstrap
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- . ':(exclude).github'
+          git commit -m "Add Lapis Client source [skip ci]"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+  build:
+    needs: bootstrap
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      # The bootstrap job may have pushed the source, so check out the branch
+      # head rather than the commit that started this run.
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Configure Pages
+        id: pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Work out the base path
+        run: |
+          base="${{ steps.pages.outputs.base_path }}"
+          if [ -z "$base" ] || [ "$base" = "/" ]; then
+            echo "BASE_PATH=/" >> "$GITHUB_ENV"
+          else
+            echo "BASE_PATH=${base%/}/" >> "$GITHUB_ENV"
+          fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      # The clients are generated here instead of being committed, so the
+      # repository stays small and under GitHub's 100 MiB per-file limit.
+      - name: Download game clients
+        run: npm run prepare-clients
+
+      - name: Build
+        run: npm run build:full
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
