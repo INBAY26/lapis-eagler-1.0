@@ -2,6 +2,8 @@ export type SkinFace = 'front' | 'back' | 'left' | 'right' | 'top' | 'bottom';
 
 export type SkinPart = 'head' | 'body' | 'armR' | 'armL' | 'legR' | 'legL';
 
+export type SkinModelId = 'classic' | 'slim';
+
 /** Top-left pixel of each face in the standard 64 × 64 skin texture. */
 export const SKIN_FACES: Record<SkinPart, Record<SkinFace, [number, number]>> = {
   head: {
@@ -51,6 +53,30 @@ export const SKIN_FACES: Record<SkinPart, Record<SkinFace, [number, number]>> = 
     left: [16, 52],
     top: [20, 48],
     bottom: [24, 48],
+  },
+};
+
+/**
+ * Slim (Alex) arms are 3 px wide, so the faces after the front shift one
+ * pixel left. The side faces stay 4 px deep. Head, body and legs do not move.
+ */
+export const SLIM_SKIN_FACES: Record<SkinPart, Record<SkinFace, [number, number]>> = {
+  ...SKIN_FACES,
+  armR: {
+    front: [44, 20],
+    back: [51, 20],
+    right: [47, 20],
+    left: [40, 20],
+    top: [44, 16],
+    bottom: [47, 16],
+  },
+  armL: {
+    front: [36, 52],
+    back: [43, 52],
+    right: [39, 52],
+    left: [32, 52],
+    top: [36, 48],
+    bottom: [39, 48],
   },
 };
 
