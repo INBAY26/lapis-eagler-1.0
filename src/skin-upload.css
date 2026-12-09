@@ -1,0 +1,60 @@
+/* Upload controls under the 3D skin preview. */
+
+.skin-file {
+  display: none;
+}
+
+.skin-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 5px;
+}
+
+.skin-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 7px;
+  border-radius: 5px;
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: #e6edff;
+  font-family: var(--font-pixel);
+  font-size: 6px;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.skin-action:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--accent) 52%, transparent);
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
+}
+
+.skin-action:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.skin-action--ghost {
+  border-color: var(--line);
+  background: none;
+  color: var(--muted-2);
+}
+
+.skin-action--ghost:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.skin-error {
+  margin: 4px 0 0;
+  color: #ff9fae;
+  font-size: 8px;
+  line-height: 1.35;
+  text-align: center;
+}
