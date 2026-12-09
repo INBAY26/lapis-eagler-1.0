@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react';
 import { SKIN_FACES, SLIM_SKIN_FACES } from '../data/skin';
+import { SKIN_LAYER2_FACES, SLIM_LAYER2_FACES } from '../data/skin-layers';
 import type { SkinFace, SkinModelId } from '../data/skin';
 import { cx } from '../lib/utils';
 
@@ -14,9 +15,10 @@ type PartProps = {
   w: number;
   h: number;
   d: number;
+  overlay?: boolean;
 };
 
-function Part({ name, faces, x, y, w, h, d }: PartProps) {
+function Part({ name, faces, x, y, w, h, d, overlay = false }: PartProps) {
   const face = (key: SkinFace) => {
     const [tx, ty] = faces[key];
     return {
@@ -30,7 +32,7 @@ function Part({ name, faces, x, y, w, h, d }: PartProps) {
 
   return (
     <div
-      className={cx('skin-part', `skin-part--${name}`)}
+      className={cx('skin-part', `skin-part--${name}`, overlay && 'skin-part--layer2')}
       style={
         {
           '--w': w,
@@ -75,6 +77,7 @@ export function SkinModel({
 
   const slim = model === 'slim';
   const faces = slim ? SLIM_SKIN_FACES : SKIN_FACES;
+  const layer2 = slim ? SLIM_LAYER2_FACES : SKIN_LAYER2_FACES;
   const armWidth = slim ? 3 : 4;
   const rightArmX = slim ? 1 : 0;
 
@@ -126,6 +129,13 @@ export function SkinModel({
             <Part name="arm" faces={faces.armL} x={12} y={8} w={armWidth} h={12} d={4} />
             <Part name="leg" faces={faces.legR} x={4} y={20} w={4} h={12} d={4} />
             <Part name="leg" faces={faces.legL} x={8} y={20} w={4} h={12} d={4} />
+
+            <Part name="head" faces={layer2.head} x={3.5} y={-0.5} w={9} h={9} d={9} overlay />
+            <Part name="body" faces={layer2.body} x={3.5} y={7.5} w={9} h={13} d={5} overlay />
+            <Part name="arm" faces={layer2.armR} x={rightArmX - 0.5} y={7.5} w={armWidth + 1} h={13} d={5} overlay />
+            <Part name="arm" faces={layer2.armL} x={11.5} y={7.5} w={armWidth + 1} h={13} d={5} overlay />
+            <Part name="leg" faces={layer2.legR} x={3.5} y={19.5} w={5} h={13} d={5} overlay />
+            <Part name="leg" faces={layer2.legL} x={7.5} y={19.5} w={5} h={13} d={5} overlay />
 
             {capeOn && <span className="skin-cape" aria-hidden="true" />}
           </div>
