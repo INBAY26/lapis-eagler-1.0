@@ -100,10 +100,12 @@ export function SkinPreview({ capeOn }: { name: string; capeOn: boolean }) {
         )}
       </div>
 
-      {error && (
+      {error ? (
         <p className="skin-error" role="alert">
           {error}
         </p>
+      ) : (
+        <p className="skin-hint">LOCAL PREVIEW · 64 × 64 PNG</p>
       )}
     </div>
   );
