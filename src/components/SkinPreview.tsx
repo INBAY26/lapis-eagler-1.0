@@ -10,7 +10,8 @@ import '../skin-upload.css';
 
 export function SkinPreview({ capeOn }: { name: string; capeOn: boolean }) {
   const [custom, setCustom] = useStoredState<string>('lapis.skin', '');
-  const [model, setModel] = useStoredState<SkinModelId>('lapis.skin.model', 'classic');
+  const [storedModel, setModel] = useStoredState<SkinModelId>('lapis.skin.model', 'classic');
+  const model: SkinModelId = storedModel === 'slim' ? 'slim' : 'classic';
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -82,27 +83,30 @@ export function SkinPreview({ capeOn }: { name: string; capeOn: boolean }) {
       />
 
       {custom && (
-        <div className="skin-model" role="group" aria-label="Arm model">
-          <span className="skin-model-label">ARM MODEL</span>
-          <button
-            type="button"
-            className={cx('skin-model-option', model === 'classic' && 'is-active')}
-            aria-pressed={model === 'classic'}
-            onClick={() => setModel('classic')}
-            title="4 pixel arms, like Steve"
-          >
-            CLASSIC
-          </button>
-          <button
-            type="button"
-            className={cx('skin-model-option', model === 'slim' && 'is-active')}
-            aria-pressed={model === 'slim'}
-            onClick={() => setModel('slim')}
-            title="3 pixel arms, like Alex"
-          >
-            SLIM
-          </button>
-        </div>
+        <>
+          <div className="skin-model" role="group" aria-label="Arm model">
+            <span className="skin-model-label">ARM MODEL</span>
+            <button
+              type="button"
+              className={cx('skin-model-option', model === 'classic' && 'is-active')}
+              aria-pressed={model === 'classic'}
+              onClick={() => setModel('classic')}
+              title="4 pixel arms, like Steve"
+            >
+              CLASSIC
+            </button>
+            <button
+              type="button"
+              className={cx('skin-model-option', model === 'slim' && 'is-active')}
+              aria-pressed={model === 'slim'}
+              onClick={() => setModel('slim')}
+              title="3 pixel arms, like Alex"
+            >
+              SLIM
+            </button>
+          </div>
+          {model === 'classic' && <p className="skin-model-hint">Slim skin? Pick SLIM.</p>}
+        </>
       )}
 
       <div className="skin-actions">
