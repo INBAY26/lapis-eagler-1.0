@@ -1,0 +1,27 @@
+{
+  "name": "lapis-client",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 3000",
+    "build": "tsc --noEmit && vite build",
+    "build:full": "npm run build && node scripts/copy-clients.mjs",
+    "prepare-clients": "node scripts/prepare-clients.mjs",
+    "build:sites": "node scripts/build-sites.mjs",
+    "build:sites:seed": "node scripts/build-sites.mjs --seed",
+    "seed:clients": "node scripts/seed-clients.mjs",
+    "preview": "vite preview --host 0.0.0.0 --port 3000"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  }
+}

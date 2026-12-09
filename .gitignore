@@ -1,0 +1,10 @@
+node_modules/
+dist/
+/clients/
+/bootstrap/
+.dev.pid
+*.log
+*.local
+.DS_Store
+/freebuff-sites-build/
+/sites-dist/
