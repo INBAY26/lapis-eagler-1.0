@@ -1,213 +1,110 @@
 import { useRef, useState } from 'react';
-import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
-import { skinPaletteFor } from './Gem';
-import { cx } from '../lib/utils';
+import type { ChangeEvent } from 'react';
+import { DEFAULT_SKIN } from '../data/skin';
+import { SkinModel } from './SkinModel';
+import { useStoredState } from '../lib/storage';
+import { Icon } from './Icon';
+import '../skin-upload.css';
 
-type PartProps = {
-  name: string;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  d: number;
-  color: string;
-  sides?: string;
-  top?: string;
-  back?: string;
-  hair?: string;
-  className?: string;
-  children?: ReactNode;
-};
+export function SkinPreview({ capeOn }: { name: string; capeOn: boolean }) {
+  const [custom, setCustom] = useStoredState<string>('lapis.skin', '');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const inputRef = useRef<HTMLInputElement | null>(null);
 
-function Part({
-  name,
-  x,
-  y,
-  w,
-  h,
-  d,
-  color,
-  sides,
-  top,
-  back,
-  hair,
-  className,
-  children,
-}: PartProps) {
-  const style = {
-    '--w': w,
-    '--h': h,
-    '--d': d,
-    '--c': color,
-    '--c-side': sides ?? color,
-    '--c-top': top ?? color,
-    '--c-back': back ?? sides ?? color,
-    '--hair': hair ?? color,
-    left: `calc(var(--u) * ${x})`,
-    top: `calc(var(--u) * ${y})`,
-  } as CSSProperties;
+  const upload = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setError(null);
 
-  return (
-    <div className={cx('skin-part', `skin-part--${name}`, className)} style={style}>
-      <i className="skin-face skin-face--z skin-face--front" aria-hidden="true">
-        {children}
-      </i>
-      <i className="skin-face skin-face--z skin-face--back" aria-hidden="true" />
-      <i className="skin-face skin-face--x skin-face--right" aria-hidden="true" />
-      <i className="skin-face skin-face--x skin-face--left" aria-hidden="true" />
-      <i className="skin-face skin-face--y skin-face--top" aria-hidden="true" />
-      <i className="skin-face skin-face--y skin-face--bottom" aria-hidden="true" />
-    </div>
-  );
-}
-
-const VIEWS = [
-  { label: 'FRONT', angle: 0 },
-  { label: 'SIDE', angle: -90 },
-  { label: 'BACK', angle: 180 },
-];
-
-export function SkinPreview({ name, capeOn }: { name: string; capeOn: boolean }) {
-  const palette = skinPaletteFor(name);
-  const [rotation, setRotation] = useState(-24);
-  const [dragging, setDragging] = useState(false);
-  const dragRef = useRef<{ startX: number; startRotation: number } | null>(null);
-  const normalized = ((rotation % 360) + 360) % 360;
-  const activeView =
-    VIEWS.find((view) => Math.abs(normalized - (((view.angle % 360) + 360) % 360)) < 2)?.label ?? null;
-
-  const startDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
-    event.currentTarget.setPointerCapture(event.pointerId);
-    dragRef.current = { startX: event.clientX, startRotation: rotation };
-    setDragging(true);
-  };
-
-  const moveDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (!dragRef.current) return;
-    setRotation(dragRef.current.startRotation + (event.clientX - dragRef.current.startX) * 0.55);
-  };
-
-  const endDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (!dragRef.current) return;
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
+    if (!/image\/png/i.test(file.type) && !/\.png$/i.test(file.name)) {
+      setError('Use a PNG file.');
+      return;
     }
-    dragRef.current = null;
-    setDragging(false);
+    if (file.size > 512 * 1024) {
+      setError('That file is too large. Use a PNG under 512 KB.');
+      return;
+    }
+
+    setBusy(true);
+    const objectUrl = URL.createObjectURL(file);
+    const image = new Image();
+
+    image.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      if (image.width !== 64 || image.height !== 64) {
+        setBusy(false);
+        setError('Skins must be 64 × 64 pixels.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') {
+          setCustom(reader.result);
+          setError(null);
+        }
+        setBusy(false);
+      };
+      reader.onerror = () => {
+        setBusy(false);
+        setError('Could not read that file.');
+      };
+      reader.readAsDataURL(file);
+    };
+
+    image.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      setBusy(false);
+      setError('That file is not a valid image.');
+    };
+    image.src = objectUrl;
   };
 
   return (
     <div className="skin-preview">
-      <div
-        className={cx('skin-stage3d', dragging && 'is-dragging')}
-        onPointerDown={startDrag}
-        onPointerMove={moveDrag}
-        onPointerUp={endDrag}
-        onPointerCancel={endDrag}
-        aria-label="Player skin preview. Drag to turn."
-      >
-        <span className="skin-glow" aria-hidden="true" />
-        <span className="skin-shadow" aria-hidden="true" />
-        <div className="skin-bob">
-          <div
-            className={cx('skin-turn', dragging && 'is-dragging')}
-            style={
-              {
-                '--rot': `${rotation}deg`,
-                '--hair': palette.hair,
-              } as CSSProperties
-            }
-          >
-            <Part name="head" x={4} y={0} w={8} h={8} d={8} color={palette.skin} hair={palette.hair}>
-              <span className="skin-bangs" />
-              <span className="skin-eye skin-eye--left" style={{ background: palette.eye }} />
-              <span className="skin-eye skin-eye--right" style={{ background: palette.eye }} />
-              <span className="skin-mouth" style={{ background: palette.hoodDark }} />
-            </Part>
+      <SkinModel skin={custom || DEFAULT_SKIN} capeOn={capeOn} />
 
-            <Part
-              name="body"
-              x={4}
-              y={8}
-              w={8}
-              h={12}
-              d={4}
-              color={palette.hood}
-              sides={palette.hoodDark}
-              top={palette.hood}
-            >
-              <span className="skin-zip" />
-              <span className="skin-gem" />
-            </Part>
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/png,.png"
+        className="skin-file"
+        onChange={upload}
+        aria-label="Upload a skin"
+      />
 
-            <Part
-              name="arm"
-              x={0}
-              y={8}
-              w={4}
-              h={12}
-              d={4}
-              color={palette.hood}
-              sides={palette.hoodDark}
-              top={palette.hood}
-            >
-              <span className="skin-cuff" style={{ background: palette.skin }} />
-            </Part>
-            <Part
-              name="arm"
-              x={12}
-              y={8}
-              w={4}
-              h={12}
-              d={4}
-              color={palette.hood}
-              sides={palette.hoodDark}
-              top={palette.hood}
-            >
-              <span className="skin-cuff" style={{ background: palette.skin }} />
-            </Part>
-
-            <Part
-              name="leg"
-              x={4}
-              y={20}
-              w={4}
-              h={12}
-              d={4}
-              color={palette.pants}
-              sides={palette.shoe}
-              top={palette.pants}
-            />
-            <Part
-              name="leg"
-              x={8}
-              y={20}
-              w={4}
-              h={12}
-              d={4}
-              color={palette.pants}
-              sides={palette.shoe}
-              top={palette.pants}
-            />
-
-            {capeOn && <span className="skin-cape" aria-hidden="true" />}
-          </div>
-        </div>
-      </div>
-
-      <div className="skin-views" role="group" aria-label="Skin view">
-        {VIEWS.map((view) => (
+      <div className="skin-actions">
+        <button
+          type="button"
+          className="skin-action"
+          onClick={() => inputRef.current?.click()}
+          disabled={busy}
+          title="64 × 64 PNG. The skin is saved on this device."
+        >
+          <Icon name="plus" size={11} />
+          {busy ? 'READING…' : custom ? 'CHANGE SKIN' : 'UPLOAD SKIN'}
+        </button>
+        {custom && (
           <button
             type="button"
-            key={view.label}
-            className={cx('skin-view', activeView === view.label && 'is-active')}
-            aria-pressed={activeView === view.label}
-            onClick={() => setRotation(view.angle)}
+            className="skin-action skin-action--ghost"
+            onClick={() => {
+              setCustom('');
+              setError(null);
+            }}
+            title="Use the default Steve skin"
           >
-            {view.label}
+            STEVE
           </button>
-        ))}
+        )}
       </div>
+
+      {error && (
+        <p className="skin-error" role="alert">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
