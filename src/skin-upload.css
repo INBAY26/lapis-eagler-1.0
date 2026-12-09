@@ -4,6 +4,48 @@
   display: none;
 }
 
+.skin-model {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 3px;
+}
+
+.skin-model-label {
+  margin-right: 2px;
+  color: var(--muted-2);
+  font-family: var(--font-pixel);
+  font-size: 6px;
+  letter-spacing: 0.06em;
+}
+
+.skin-model-option {
+  min-height: 28px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: none;
+  color: var(--muted-2);
+  font-family: var(--font-pixel);
+  font-size: 6px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: color 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.skin-model-option:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.skin-model-option.is-active {
+  color: #fff;
+  border-color: color-mix(in srgb, var(--accent) 44%, transparent);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
 .skin-actions {
   display: flex;
   align-items: center;
