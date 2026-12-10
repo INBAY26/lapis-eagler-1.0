@@ -6,6 +6,7 @@ import { bubbleButton } from './button.mjs';
 import { readEPK, themeEPK } from './epk-old.mjs';
 import { readAssets, replaceSection, writeAssets } from './epw.mjs';
 import { readPNG, tintPNG, writePNG } from './png.mjs';
+import { SPLASHES_TXT } from './splashes.mjs';
 
 const root = path.resolve(import.meta.dirname, '..', '..');
 const cache = path.join(root, '.cache');
@@ -177,6 +178,7 @@ function themeLegacy(base, lang) {
     'assets/minecraft/lang/en_us.lang',
     Buffer.from(/^menu\.credits=/m.test(text) ? text : `${text}\nmenu.credits=Credits\n`, 'utf8'),
   );
+  map.set('assets/minecraft/texts/splashes.txt', SPLASHES_TXT);
   map.set(LEGACY_WIDGETS, legacyWidgets(files));
   replace(map, LEGACY_TITLE, tintEntry(files, LEGACY_TITLE, 'ui'));
   for (const name of LEGACY_PANORAMA) replace(map, name, tintEntry(files, name, 'soft'));
@@ -188,6 +190,7 @@ function themeLegacy(base, lang) {
 function themeModern(base) {
   const files = readEPK(base).files;
   const map = new Map();
+  map.set('assets/minecraft/texts/splashes.txt', SPLASHES_TXT);
   for (const [name, kind] of Object.entries(MODERN_BUTTONS)) {
     map.set(name, bubbleButton(kind));
     const meta = files.find((file) => file.path === `${name}.mcmeta`);
