@@ -1,0 +1,37 @@
+diff --git a/public/clients/lapis-client.js b/public/clients/lapis-client.js
+index 2cb0ce8..2b0af63 100644
+--- a/public/clients/lapis-client.js
++++ b/public/clients/lapis-client.js
+@@ -25,6 +25,7 @@
+     { id: 'waypoints', name: 'Waypoints', category: 'Utility', live: false, defaultOn: false },
+     { id: 'particle-plus', name: 'Particles+', category: 'Visuals', live: false, defaultOn: false },
+     { id: 'chat-tweaks', name: 'Chat Tweaks', category: 'Utility', live: false, defaultOn: false },
++    { id: 'chat-spammer', name: 'Chat Spammer', category: 'Utility', live: true, defaultOn: false },
+     { id: 'reach-display', name: 'Reach Display', category: 'Combat', live: false, defaultOn: false },
+     { id: 'toggle-sneak', name: 'Toggle Sneak', category: 'Utility', live: false, defaultOn: false },
+     { id: 'no-hurt-cam', name: 'No Hurt Cam', category: 'Combat', live: false, defaultOn: false },
+@@ -177,6 +178,7 @@
+   window.addEventListener(
+     'keydown',
+     function (event) {
++      if (event.target && event.target.closest && event.target.closest('#lapis-spammer')) return;
+       if (event.code === 'KeyC' && modules.has('smooth-zoom') && !event.repeat) {
+         root.classList.add('lapis-zoom');
+       }
+@@ -342,7 +344,7 @@
+   var infoFoot = document.createElement('div');
+   infoFoot.className = 'lapis-info-foot';
+   infoFoot.textContent =
+-    'Locally hosted, modified Eaglercraft build. HUD and visual modules are applied by Lapis; other modules stay in the build profile.' +
++    'Locally hosted, modified Eaglercraft build. HUD, visual and chat modules are applied by Lapis; other modules stay in the build profile.' +
+     (jarMods.length
+       ? ' Imported .jar mods are catalogued in the build; this browser client cannot run Java bytecode.'
+       : '') +
+@@ -398,6 +400,7 @@
+   window.addEventListener(
+     'keydown',
+     function (event) {
++      if (event.target && event.target.closest && event.target.closest('#lapis-spammer')) return;
+       setKey(event.code, true);
+     },
+     true,
