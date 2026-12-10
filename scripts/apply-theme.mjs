@@ -1,13 +1,14 @@
-// Applies the Lapis GUI theme to the generated 26.x clients.
+// Applies the Lapis GUI theme to every generated client.
 //
 //   npm run prepare-clients   # downloads the clients, then runs this file
 //
-// The 1.12.2 and 1.21.11 clients bundle their assets inside the runtime, so
-// they have no inline EPK to recolour and are left unchanged.
+// 26.x keeps its Brotli inline EPK. 1.12.2 and 1.21.11 carry a data-URI EPW
+// with an XZ-compressed EPK in section 12; that section is rebuilt instead.
 
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { applyOldClientTheme } from './theme/old.mjs';
 import { applyLapisTheme } from './theme/index.mjs';
 
 const dir = path.resolve(import.meta.dirname, '..', 'clients');
@@ -18,6 +19,16 @@ for (const file of files) {
   const full = path.join(dir, file);
   const html = fs.readFileSync(full, 'utf8');
   if (html.length < 1_000_000) continue;
+
+  const version = file.match(/eaglercraft-(\d+\.\d+(?:\.\d+)?)\.html/)?.[1];
+  if (version === '1.12.2' || version === '1.21.11') {
+    const themed = await applyOldClientTheme(html, version);
+    if (themed.applied === 0) throw new Error(`${file}: old inline assets EPK was not themed`);
+    fs.writeFileSync(full, themed.html);
+    total += themed.applied;
+    console.log(`  ${file}: ${themed.applied} EPK entries themed`);
+    continue;
+  }
 
   const themed = applyLapisTheme(html);
   if (themed.applied === 0) {
