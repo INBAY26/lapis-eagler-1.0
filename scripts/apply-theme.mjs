@@ -24,6 +24,9 @@ for (const file of files) {
     if (/eaglercraft-26\./.test(file)) throw new Error(`${file}: inline GUI pack was not themed`);
     continue;
   }
+  if (file.startsWith('eaglercraft-26.') && themed.applied < 37) {
+    throw new Error(`${file}: themed ${themed.applied} of 37 GUI textures`);
+  }
   fs.writeFileSync(full, themed.html);
   total += themed.applied;
   console.log(`  ${file}: ${themed.applied} GUI textures themed`);

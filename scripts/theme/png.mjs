@@ -140,10 +140,10 @@ function chunk(type, data) {
   const head = Buffer.alloc(8);
   head.writeUInt32BE(data.length, 0);
   head.write(type, 4, 'latin1');
-  const body = Buffer.concat([head, data]);
+  // PNG checksums cover the chunk type and data, not the length field.
   const crc = Buffer.alloc(4);
-  crc.writeUInt32BE(zlib.crc32(body), 0);
-  return Buffer.concat([body, crc]);
+  crc.writeUInt32BE(zlib.crc32(Buffer.concat([Buffer.from(type, 'latin1'), data])), 0);
+  return Buffer.concat([head, data, crc]);
 }
 
 export function writePNG(width, height, rgba) {
