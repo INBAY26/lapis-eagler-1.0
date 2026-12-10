@@ -47,7 +47,7 @@ const BUTTONS = {
 };
 
 const META = Buffer.from(
-  JSON.stringify({ gui: { scaling: { type: 'nine_slice', width: 200, height: 20, border: 10 } } }),
+  JSON.stringify({ gui: { scaling: { type: 'nine_slice', width: 200, height: 20, border: 9 } } }),
 );
 
 function apply(epk, name, run) {

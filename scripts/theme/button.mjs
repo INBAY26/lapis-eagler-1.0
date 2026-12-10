@@ -13,7 +13,7 @@ const ALPHA = { normal: 185, hot: 215, disabled: 120 };
 export function bubbleButton(kind) {
   const W = 200;
   const H = 20;
-  const R = 9.5;
+  const R = 9;
   const ramp = RAMP[kind];
   const alpha = ALPHA[kind];
   const rgba = Buffer.alloc(W * H * 4);
