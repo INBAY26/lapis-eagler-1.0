@@ -77,6 +77,15 @@ export const MODULES: LapisModule[] = [
     defaultOn: false,
   },
   {
+    id: 'chat-spammer',
+    name: 'Chat Spammer',
+    category: 'Utility',
+    description: 'Repeats a message in game chat on a timer. Set it up in the Click GUI.',
+    icon: 'message',
+    defaultOn: false,
+    badge: 'LIVE',
+  },
+  {
     id: 'reach-display',
     name: 'Reach Display',
     category: 'Combat',
@@ -118,7 +127,12 @@ export const MODULES: LapisModule[] = [
   },
 ];
 
-export const OVERLAY_MODULE_IDS: string[] = ['lapis-hud', 'fullbright', 'smooth-zoom'];
+export const OVERLAY_MODULE_IDS: string[] = [
+  'lapis-hud',
+  'fullbright',
+  'smooth-zoom',
+  'chat-spammer',
+];
 
 export const MODULE_CATEGORIES: Array<'All' | ModuleCategory> = [
   'All',

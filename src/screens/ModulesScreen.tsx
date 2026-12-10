@@ -50,8 +50,9 @@ export function ModulesScreen({
               Modules & <span className="outline-word">presets.</span>
             </h1>
             <p className="page-sub">
-              Lapis modules travel with every build. HUD, Fullbright and Smooth Zoom are applied
-              by the local overlay; the rest are stored in the profile for compatible ports.
+              Lapis modules travel with every build. HUD, Fullbright, Smooth Zoom and Chat
+              Spammer are applied by the local overlay; the rest are stored in the profile for
+              compatible ports.
             </p>
           </div>
           <div className="active-badge">
@@ -195,7 +196,7 @@ export function ModulesScreen({
               <Icon name="refresh" size={13} /> Reset to default
             </button>
             <p className="aside-note">
-              Three modules run in the Lapis overlay. The rest travel in your build profile;
+              Four modules run in the Lapis overlay. The rest travel in your build profile;
               Eaglercraft mod support depends on the port.
             </p>
           </aside>

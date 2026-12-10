@@ -25,6 +25,7 @@
     { id: 'waypoints', name: 'Waypoints', category: 'Utility', live: false, defaultOn: false },
     { id: 'particle-plus', name: 'Particles+', category: 'Visuals', live: false, defaultOn: false },
     { id: 'chat-tweaks', name: 'Chat Tweaks', category: 'Utility', live: false, defaultOn: false },
+    { id: 'chat-spammer', name: 'Chat Spammer', category: 'Utility', live: true, defaultOn: false },
     { id: 'reach-display', name: 'Reach Display', category: 'Combat', live: false, defaultOn: false },
     { id: 'toggle-sneak', name: 'Toggle Sneak', category: 'Utility', live: false, defaultOn: false },
     { id: 'no-hurt-cam', name: 'No Hurt Cam', category: 'Combat', live: false, defaultOn: false },
@@ -177,6 +178,7 @@
   window.addEventListener(
     'keydown',
     function (event) {
+      if (event.target && event.target.closest && event.target.closest('#lapis-spammer')) return;
       if (event.code === 'KeyC' && modules.has('smooth-zoom') && !event.repeat) {
         root.classList.add('lapis-zoom');
       }
@@ -342,7 +344,7 @@
   var infoFoot = document.createElement('div');
   infoFoot.className = 'lapis-info-foot';
   infoFoot.textContent =
-    'Locally hosted, modified Eaglercraft build. HUD and visual modules are applied by Lapis; other modules stay in the build profile.' +
+    'Locally hosted, modified Eaglercraft build. HUD, visual and chat modules are applied by Lapis; other modules stay in the build profile.' +
     (jarMods.length
       ? ' Imported .jar mods are catalogued in the build; this browser client cannot run Java bytecode.'
       : '') +
@@ -398,6 +400,7 @@
   window.addEventListener(
     'keydown',
     function (event) {
+      if (event.target && event.target.closest && event.target.closest('#lapis-spammer')) return;
       setKey(event.code, true);
     },
     true,
@@ -449,6 +452,392 @@
     var seconds = String(elapsed % 60).padStart(2, '0');
     if (timeElement) timeElement.textContent = minutes + ':' + seconds;
   }, 250);
+
+  /* Chat Spammer: opens game chat with T, types the message, presses Enter, repeats. */
+  var spamPanel = document.createElement('section');
+  spamPanel.id = 'lapis-spammer';
+  spamPanel.setAttribute('aria-label', 'Lapis chat spammer');
+  spamPanel.setAttribute('aria-hidden', 'true');
+  spamPanel.innerHTML =
+    '<div class="lapis-sp-head">' +
+    '<span class="lapis-sp-gem" aria-hidden="true"></span>' +
+    '<span class="lapis-sp-title">CHAT <b>SPAMMER</b></span>' +
+    '<span class="lapis-sp-state" aria-live="polite">READY</span>' +
+    '<button type="button" class="lapis-sp-close" aria-label="Close the chat spammer">×</button>' +
+    '</div>' +
+    '<div class="lapis-sp-body">' +
+    '<label class="lapis-sp-label" for="lapis-sp-message">MESSAGE</label>' +
+    '<input id="lapis-sp-message" class="lapis-sp-input" type="text" maxlength="200" placeholder="Type the message to repeat" autocomplete="off" spellcheck="false" />' +
+    '<div class="lapis-sp-timing">' +
+    '<label class="lapis-sp-label" for="lapis-sp-delay">SEND EVERY</label>' +
+    '<input id="lapis-sp-delay" class="lapis-sp-delay" type="number" min="1" max="60" step="1" value="3" inputmode="numeric" />' +
+    '<span class="lapis-sp-unit">SEC</span>' +
+    '</div>' +
+    '<div class="lapis-sp-actions">' +
+    '<button type="button" class="lapis-sp-toggle"><span class="lapis-sp-dot" aria-hidden="true"></span><span class="lapis-sp-toggle-text">START</span></button>' +
+    '<span class="lapis-sp-count" aria-live="polite">0 SENT</span>' +
+    '</div>' +
+    '<p class="lapis-sp-note">Stand in a world with chat closed. Ctrl+Shift+X starts or stops; Escape also stops. Many servers mute or kick for spam.</p>' +
+    '</div>';
+  overlayRoot.appendChild(spamPanel);
+
+  var spamInput = spamPanel.querySelector('.lapis-sp-input');
+  var spamDelay = spamPanel.querySelector('.lapis-sp-delay');
+  var spamToggle = spamPanel.querySelector('.lapis-sp-toggle');
+  var spamToggleText = spamPanel.querySelector('.lapis-sp-toggle-text');
+  var spamState = spamPanel.querySelector('.lapis-sp-state');
+  var spamCount = spamPanel.querySelector('.lapis-sp-count');
+  var spamSent = 0;
+  var spamRunning = false;
+  var spamStarting = false;
+  var spamRun = 0;
+  var spamTimers = [];
+  var spamStored = null;
+
+  try {
+    spamStored = JSON.parse(localStorage.getItem('lapis.spam') || 'null');
+  } catch (err) {
+    spamStored = null;
+  }
+  if (spamStored && typeof spamStored === 'object') {
+    if (typeof spamStored.message === 'string') spamInput.value = spamStored.message.slice(0, 200);
+    if (typeof spamStored.delay === 'number' && spamStored.delay >= 1) {
+      spamDelay.value = String(Math.min(60, Math.round(spamStored.delay)));
+    }
+  }
+
+  function spamDelaySeconds() {
+    var value = Math.round(Number(spamDelay.value));
+    if (!isFinite(value)) value = 3;
+    return Math.min(60, Math.max(1, value));
+  }
+
+  function saveSpamSettings() {
+    var delay = spamDelaySeconds();
+    spamDelay.value = String(delay);
+    try {
+      localStorage.setItem(
+        'lapis.spam',
+        JSON.stringify({ message: spamInput.value.slice(0, 200), delay: delay }),
+      );
+    } catch (err) {
+      /* private mode or blocked storage */
+    }
+  }
+
+  function spamKeyInfo(character) {
+    if (character === ' ') return { key: ' ', code: 'Space', keyCode: 32, shift: false };
+    if (character >= 'a' && character <= 'z') {
+      return {
+        key: character,
+        code: 'Key' + character.toUpperCase(),
+        keyCode: character.toUpperCase().charCodeAt(0),
+        shift: false,
+      };
+    }
+    if (character >= 'A' && character <= 'Z') {
+      return { key: character, code: 'Key' + character, keyCode: character.charCodeAt(0), shift: true };
+    }
+    if (character >= '0' && character <= '9') {
+      return { key: character, code: 'Digit' + character, keyCode: character.charCodeAt(0), shift: false };
+    }
+    var punctuation = {
+      '`': ['Backquote', 192, false],
+      '~': ['Backquote', 192, true],
+      '-': ['Minus', 189, false],
+      '_': ['Minus', 189, true],
+      '=': ['Equal', 187, false],
+      '+': ['Equal', 187, true],
+      '[': ['BracketLeft', 219, false],
+      '{': ['BracketLeft', 219, true],
+      ']': ['BracketRight', 221, false],
+      '}': ['BracketRight', 221, true],
+      '\\': ['Backslash', 220, false],
+      '|': ['Backslash', 220, true],
+      ';': ['Semicolon', 186, false],
+      ':': ['Semicolon', 186, true],
+      "'": ['Quote', 222, false],
+      '"': ['Quote', 222, true],
+      ',': ['Comma', 188, false],
+      '<': ['Comma', 188, true],
+      '.': ['Period', 190, false],
+      '>': ['Period', 190, true],
+      '/': ['Slash', 191, false],
+      '?': ['Slash', 191, true],
+      '!': ['Digit1', 49, true],
+      '@': ['Digit2', 50, true],
+      '#': ['Digit3', 51, true],
+      '$': ['Digit4', 52, true],
+      '%': ['Digit5', 53, true],
+      '^': ['Digit6', 54, true],
+      '&': ['Digit7', 55, true],
+      '*': ['Digit8', 56, true],
+      '(': ['Digit9', 57, true],
+      ')': ['Digit0', 48, true],
+    };
+    var info = punctuation[character];
+    if (info) return { key: character, code: info[0], keyCode: info[1], shift: info[2] };
+    return { key: character, code: '', keyCode: 0, shift: false };
+  }
+
+  function spamKeyEvent(type, key, code, keyCode, shift) {
+    var options = {
+      key: key,
+      code: code,
+      keyCode: keyCode,
+      which: keyCode,
+      charCode: 0,
+      location: 0,
+      ctrlKey: false,
+      shiftKey: Boolean(shift),
+      altKey: false,
+      metaKey: false,
+      repeat: false,
+      bubbles: true,
+      cancelable: true,
+      composed: true,
+    };
+    var event = new KeyboardEvent(type, options);
+    if (event.keyCode !== keyCode) {
+      try {
+        Object.defineProperty(event, 'keyCode', {
+          get: function () {
+            return keyCode;
+          },
+        });
+        Object.defineProperty(event, 'which', {
+          get: function () {
+            return keyCode;
+          },
+        });
+      } catch (err) {
+        /* the client falls back to the key name */
+      }
+    }
+    return event;
+  }
+
+  function spamTap(key, code, keyCode, shift) {
+    window.dispatchEvent(spamKeyEvent('keydown', key, code, keyCode, shift));
+    window.dispatchEvent(spamKeyEvent('keyup', key, code, keyCode, shift));
+  }
+
+  function clearSpamTimers() {
+    spamTimers.forEach(function (timer) {
+      window.clearTimeout(timer);
+    });
+    spamTimers = [];
+  }
+
+  function spamLater(run, callback, delay) {
+    var timer = window.setTimeout(function () {
+      if (run !== spamRun) return;
+      callback();
+    }, delay);
+    spamTimers.push(timer);
+  }
+
+  function spamSend(message, done) {
+    var run = spamRun;
+    clearSpamTimers();
+    spamTap('t', 'KeyT', 84, false);
+    var characters = Array.from ? Array.from(message) : message.split('');
+    characters.forEach(function (character, index) {
+      spamLater(
+        run,
+        function () {
+          var info = spamKeyInfo(character);
+          spamTap(info.key, info.code, info.keyCode, info.shift);
+        },
+        160 + index * 14,
+      );
+    });
+    spamLater(
+      run,
+      function () {
+        spamTap('Enter', 'Enter', 13, false);
+        done();
+      },
+      160 + characters.length * 14 + 90,
+    );
+  }
+
+  function updateSpamUi() {
+    spamPanel.classList.toggle('is-running', spamRunning);
+    spamToggle.classList.toggle('is-running', spamRunning);
+    spamToggle.setAttribute('aria-pressed', String(spamRunning));
+    spamToggleText.textContent = spamRunning ? 'STOP' : 'START';
+    spamState.textContent = spamRunning ? (spamStarting ? 'STARTING' : 'SENDING') : 'READY';
+    spamCount.textContent = spamSent + ' SENT';
+  }
+
+  function stopSpam() {
+    if (!spamRunning) return;
+    spamRunning = false;
+    spamStarting = false;
+    spamRun += 1;
+    clearSpamTimers();
+    updateSpamUi();
+  }
+
+  function spamTick() {
+    if (!spamRunning) return;
+    var message = spamInput.value.replace(/\s+/g, ' ').trim();
+    if (!message) {
+      stopSpam();
+      spamState.textContent = 'TYPE A MESSAGE';
+      return;
+    }
+    spamRun += 1;
+    var run = spamRun;
+    spamSend(message, function () {
+      if (!spamRunning || run !== spamRun) return;
+      spamSent += 1;
+      updateSpamUi();
+      spamLater(run, spamTick, spamDelaySeconds() * 1000);
+    });
+  }
+
+  function startSpam() {
+    var message = spamInput.value.replace(/\s+/g, ' ').trim();
+    if (!message) {
+      spamInput.classList.add('is-error');
+      spamInput.focus();
+      return;
+    }
+    spamInput.classList.remove('is-error');
+    saveSpamSettings();
+    spamSent = 0;
+    spamRunning = true;
+    spamStarting = true;
+    updateSpamUi();
+    try {
+      spamInput.blur();
+    } catch (err) {
+      /* not focusable */
+    }
+    try {
+      window.focus();
+    } catch (err) {
+      /* iframe focus is optional */
+    }
+    clearSpamTimers();
+    spamRun += 1;
+    var run = spamRun;
+    spamLater(
+      run,
+      function () {
+        spamStarting = false;
+        updateSpamUi();
+        spamTick();
+      },
+      2000,
+    );
+  }
+
+  function applySpammer() {
+    var on = modules.has('chat-spammer');
+    spamPanel.classList.toggle('is-open', on);
+    spamPanel.setAttribute('aria-hidden', String(!on));
+    if (on) updateSpamUi();
+    else stopSpam();
+  }
+
+  spamToggle.addEventListener('click', function () {
+    if (spamRunning) stopSpam();
+    else startSpam();
+  });
+  /* Works while the game has pointer lock, so STOP never needs the mouse.
+     F7 is left out because Chrome and Firefox use it for caret browsing. */
+  window.addEventListener(
+    'keydown',
+    function (event) {
+      var hotkey = (event.ctrlKey || event.metaKey) && event.shiftKey && event.code === 'KeyX';
+      if (!hotkey || event.repeat) return;
+      if (!modules.has('chat-spammer')) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (spamRunning) stopSpam();
+      else startSpam();
+    },
+    true,
+  );
+  /* Escape is a second, always-available stop. The game still gets the key. */
+  window.addEventListener(
+    'keydown',
+    function (event) {
+      if (event.code === 'Escape' && spamRunning) stopSpam();
+    },
+    true,
+  );
+  spamPanel.querySelector('.lapis-sp-close').addEventListener('click', function () {
+    stopSpam();
+    modules.delete('chat-spammer');
+    applyModules(true);
+  });
+
+  /* Drag the panel by its header, so it never has to cover the game menu. */
+  (function makeSpammerDraggable() {
+    var head = spamPanel.querySelector('.lapis-sp-head');
+    var drag = null;
+    head.title = 'Drag to move';
+    head.addEventListener('pointerdown', function (event) {
+      if (event.button !== 0) return;
+      if (event.target && event.target.closest && event.target.closest('button')) return;
+      var rect = spamPanel.getBoundingClientRect();
+      drag = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+      spamPanel.style.left = rect.left + 'px';
+      spamPanel.style.top = rect.top + 'px';
+      spamPanel.style.right = 'auto';
+      spamPanel.style.bottom = 'auto';
+      spamPanel.classList.add('is-dragging');
+      try {
+        head.setPointerCapture(event.pointerId);
+      } catch (err) {
+        /* pointer capture unsupported */
+      }
+    });
+    head.addEventListener('pointermove', function (event) {
+      if (!drag) return;
+      var maxX = Math.max(6, window.innerWidth - spamPanel.offsetWidth - 6);
+      var maxY = Math.max(6, window.innerHeight - spamPanel.offsetHeight - 6);
+      spamPanel.style.left = Math.min(Math.max(event.clientX - drag.x, 6), maxX) + 'px';
+      spamPanel.style.top = Math.min(Math.max(event.clientY - drag.y, 6), maxY) + 'px';
+    });
+    function stopDrag() {
+      drag = null;
+      spamPanel.classList.remove('is-dragging');
+    }
+    head.addEventListener('pointerup', stopDrag);
+    head.addEventListener('pointercancel', stopDrag);
+  })();
+  spamInput.addEventListener('input', function () {
+    spamInput.classList.remove('is-error');
+  });
+  spamInput.addEventListener('change', saveSpamSettings);
+  spamInput.addEventListener('blur', saveSpamSettings);
+  spamDelay.addEventListener('change', saveSpamSettings);
+  /* The game listens for keys on window. Do not let typed settings reach it. */
+  spamPanel.addEventListener('keydown', function (event) {
+    event.stopPropagation();
+  });
+  spamPanel.addEventListener('keyup', function (event) {
+    event.stopPropagation();
+  });
+  spamPanel.addEventListener('keypress', function (event) {
+    event.stopPropagation();
+  });
+  spamInput.addEventListener('keydown', function (event) {
+    if (event.key !== 'Enter') return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (spamRunning) stopSpam();
+    else startSpam();
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) stopSpam();
+  });
+  window.addEventListener('pagehide', stopSpam);
 
   /* Click GUI: categories on the left, switches on the right. Right Shift toggles it. */
   var gui = document.createElement('div');
@@ -699,6 +1088,7 @@
   }
 
   function applyModules(persist) {
+    applySpammer();
     root.classList.toggle('lapis-fullbright', modules.has('fullbright'));
     var hudOn = modules.has('lapis-hud');
     if (hudOn !== hudModuleApplied) {

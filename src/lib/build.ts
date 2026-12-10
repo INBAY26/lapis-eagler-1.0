@@ -161,7 +161,7 @@ export function manifestFor(record: BuildRecord, version: EaglerVersion) {
     ),
     notes: [
       'The game runs in-page from a locally hosted, Lapis-modified copy of this Eaglercraft build. No redirect is used.',
-      'Lapis overlay modules (HUD, Fullbright, Zoom) are applied by the local client overlay. Other modules stay in the build profile.',
+      'Lapis overlay modules (HUD, Fullbright, Zoom, Chat Spammer) are applied by the local client overlay. Other modules stay in the build profile.',
       'Modrinth entries are catalogued in this build; Eaglercraft mod compatibility depends on the individual port.',
       'Imported .jar mods are read from local files and kept in this browser. The browser client cannot execute Java bytecode, so these jars are catalogued, not loaded.',
     ],

@@ -38,6 +38,16 @@ jar.
   browser, so it cannot load Java bytecode from a jar.
 - The import limit is 64 MB per jar.
 
+## Chat spammer
+
+Open the in-game Click GUI (**Right Shift**) and turn on **Chat Spammer**. Type the
+message, set the seconds between sends, then press **START**. The overlay opens chat
+with T, types the message, presses Enter and repeats until you press **STOP**, press
+**Ctrl+Shift+X**, press **Escape**, or close the panel. START waits two seconds before
+the first message, so you can return to the game. Ctrl+Shift+X also starts the spammer
+while you play, without leaving pointer lock. Keep the tab in front and stand in a world
+with chat closed. Many servers mute or kick for spam.
+
 ## Upload with Vercel Drop (no Git)
 
 1. Run `npm ci` and then `npm run build:full`. This creates `dist/` with root-relative
