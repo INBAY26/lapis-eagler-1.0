@@ -10,21 +10,24 @@ type Faces = Record<SkinFace, [number, number]>;
 type PartProps = {
   name: 'head' | 'body' | 'arm' | 'leg';
   faces: Faces;
+  layer: Faces;
   x: number;
   y: number;
   w: number;
   h: number;
   d: number;
-  overlay?: boolean;
 };
 
-function Part({ name, faces, x, y, w, h, d, overlay = false }: PartProps) {
+function Part({ name, faces, layer, x, y, w, h, d }: PartProps) {
   const face = (key: SkinFace) => {
     const [tx, ty] = faces[key];
+    const [lx, ly] = layer[key];
+    const atlas = 'calc(var(--u) * 64)';
     return {
-      backgroundImage: 'var(--skin)',
-      backgroundSize: 'calc(var(--u) * 64) calc(var(--u) * 64)',
-      backgroundPosition: `calc(var(--u) * ${-tx}) calc(var(--u) * ${-ty})`,
+      backgroundImage: 'var(--skin), var(--skin)',
+      backgroundSize: `${atlas} ${atlas}, ${atlas} ${atlas}`,
+      backgroundPosition: `calc(var(--u) * ${-lx}) calc(var(--u) * ${-ly}), calc(var(--u) * ${-tx}) calc(var(--u) * ${-ty})`,
+      backgroundRepeat: 'no-repeat',
       imageRendering: 'pixelated',
       boxShadow: 'none',
     } as CSSProperties;
@@ -32,7 +35,7 @@ function Part({ name, faces, x, y, w, h, d, overlay = false }: PartProps) {
 
   return (
     <div
-      className={cx('skin-part', `skin-part--${name}`, overlay && 'skin-part--layer2')}
+      className={cx('skin-part', `skin-part--${name}`)}
       style={
         {
           '--w': w,
@@ -123,19 +126,12 @@ export function SkinModel({
               } as CSSProperties
             }
           >
-            <Part name="head" faces={faces.head} x={4} y={0} w={8} h={8} d={8} />
-            <Part name="body" faces={faces.body} x={4} y={8} w={8} h={12} d={4} />
-            <Part name="arm" faces={faces.armR} x={rightArmX} y={8} w={armWidth} h={12} d={4} />
-            <Part name="arm" faces={faces.armL} x={12} y={8} w={armWidth} h={12} d={4} />
-            <Part name="leg" faces={faces.legR} x={4} y={20} w={4} h={12} d={4} />
-            <Part name="leg" faces={faces.legL} x={8} y={20} w={4} h={12} d={4} />
-
-            <Part name="head" faces={layer2.head} x={3.5} y={-0.5} w={9} h={9} d={9} overlay />
-            <Part name="body" faces={layer2.body} x={3.5} y={7.5} w={9} h={13} d={5} overlay />
-            <Part name="arm" faces={layer2.armR} x={rightArmX - 0.5} y={7.5} w={armWidth + 1} h={13} d={5} overlay />
-            <Part name="arm" faces={layer2.armL} x={11.5} y={7.5} w={armWidth + 1} h={13} d={5} overlay />
-            <Part name="leg" faces={layer2.legR} x={3.5} y={19.5} w={5} h={13} d={5} overlay />
-            <Part name="leg" faces={layer2.legL} x={7.5} y={19.5} w={5} h={13} d={5} overlay />
+            <Part name="head" faces={faces.head} layer={layer2.head} x={4} y={0} w={8} h={8} d={8} />
+            <Part name="body" faces={faces.body} layer={layer2.body} x={4} y={8} w={8} h={12} d={4} />
+            <Part name="arm" faces={faces.armR} layer={layer2.armR} x={rightArmX} y={8} w={armWidth} h={12} d={4} />
+            <Part name="arm" faces={faces.armL} layer={layer2.armL} x={12} y={8} w={armWidth} h={12} d={4} />
+            <Part name="leg" faces={faces.legR} layer={layer2.legR} x={4} y={20} w={4} h={12} d={4} />
+            <Part name="leg" faces={faces.legL} layer={layer2.legL} x={8} y={20} w={4} h={12} d={4} />
 
             {capeOn && <span className="skin-cape" aria-hidden="true" />}
           </div>

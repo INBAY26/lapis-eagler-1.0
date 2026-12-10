@@ -3,6 +3,7 @@ import zlib from 'node:zlib';
 import { bubbleButton } from './button.mjs';
 import { findEntry, patchEntry } from './epk.mjs';
 import { tintPNG } from './png.mjs';
+import { SPLASHES_TXT } from './splashes.mjs';
 
 /* GUI textures that keep their shape but take the lapis palette. */
 const WIDGETS = [
@@ -75,7 +76,7 @@ function recolour(name, mode) {
 export function applyLapisTheme(html) {
   const tag = /(<script type="application\/octet-stream" id="eag-inline-assets-br" data-size=")\d+(" data-raw-size=")\d+(">)([\s\S]*?)(<\/script>)/;
   const match = html.match(tag);
-  if (!match) return { html, applied: 0 };
+  if (!match) return { html, applied: 0, splash: false };
 
   let epk = zlib.brotliDecompressSync(Buffer.from(match[4].trim(), 'base64'));
   let applied = 0;
@@ -104,6 +105,10 @@ export function applyLapisTheme(html) {
     if (result.done) applied += 1;
   }
 
+  const splashPath = 'assets/minecraft/texts/splashes.txt';
+  const splash = apply(epk, splashPath, (next) => patchEntry(next, splashPath, SPLASHES_TXT));
+  epk = splash.epk;
+
   const packed = zlib.brotliCompressSync(epk, {
     params: {
       [zlib.constants.BROTLI_PARAM_QUALITY]: 9,
@@ -115,5 +120,5 @@ export function applyLapisTheme(html) {
     (_all, head, mid, tail, _body, end) =>
       `${head}${packed.length}${mid}${epk.length}${tail}${packed.toString('base64')}${end}`,
   );
-  return { html: next, applied };
+  return { html: next, applied, splash: splash.done };
 }

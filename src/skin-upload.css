@@ -4,14 +4,6 @@
   display: none;
 }
 
-.skin-part--layer2 {
-  pointer-events: none;
-}
-
-.skin-part--layer2 .skin-face {
-  box-shadow: none;
-}
-
 .skin-model {
   display: flex;
   align-items: center;
