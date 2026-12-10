@@ -24,6 +24,7 @@ for (const file of files) {
   if (version === '1.12.2' || version === '1.21.11') {
     const themed = await applyOldClientTheme(html, version);
     if (themed.applied === 0) throw new Error(`${file}: old inline assets EPK was not themed`);
+    if (!themed.splash) throw new Error(`${file}: splash text is missing from the EPK`);
     fs.writeFileSync(full, themed.html);
     total += themed.applied;
     console.log(`  ${file}: ${themed.applied} EPK entries themed`);
@@ -38,6 +39,7 @@ for (const file of files) {
   if (file.startsWith('eaglercraft-26.') && themed.applied < 37) {
     throw new Error(`${file}: themed ${themed.applied} of 37 GUI textures`);
   }
+  if (!themed.splash) throw new Error(`${file}: splash text is missing from the EPK`);
   fs.writeFileSync(full, themed.html);
   total += themed.applied;
   console.log(`  ${file}: ${themed.applied} GUI textures themed`);

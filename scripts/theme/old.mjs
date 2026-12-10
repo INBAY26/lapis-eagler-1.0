@@ -172,6 +172,7 @@ function legacyWidgets(files) {
 
 function themeLegacy(base, lang) {
   const files = readEPK(base).files;
+  const hasSplash = files.some((file) => file.path === 'assets/minecraft/texts/splashes.txt');
   const map = new Map();
   const text = lang.toString('utf8');
   map.set(
@@ -184,11 +185,13 @@ function themeLegacy(base, lang) {
   for (const name of LEGACY_PANORAMA) replace(map, name, tintEntry(files, name, 'soft'));
   for (const name of LEGACY_SOFT) replace(map, name, tintEntry(files, name, 'soft'));
   for (const name of LEGACY_UI) replace(map, name, tintEntry(files, name, 'ui'));
-  return themeEPK(base, map);
+  const result = themeEPK(base, map);
+  return { ...result, applied: result.replaced - (hasSplash ? 1 : 0), splash: hasSplash };
 }
 
 function themeModern(base) {
   const files = readEPK(base).files;
+  const hasSplash = files.some((file) => file.path === 'assets/minecraft/texts/splashes.txt');
   const map = new Map();
   map.set('assets/minecraft/texts/splashes.txt', SPLASHES_TXT);
   for (const [name, kind] of Object.entries(MODERN_BUTTONS)) {
@@ -204,7 +207,8 @@ function themeModern(base) {
     'assets/minecraft/textures/gui/options_background.png',
     'assets/eagler/textures/gui/options_background.png',
   ]) replace(map, name, tintEntry(files, name, 'soft'));
-  return themeEPK(base, map);
+  const result = themeEPK(base, map);
+  return { ...result, applied: result.replaced - (hasSplash ? 1 : 0), splash: hasSplash };
 }
 
 /**
@@ -212,7 +216,7 @@ function themeModern(base) {
  * (the official one is packed with gzip + encryption); 1.21.11 is plain EPK.
  */
 export async function applyOldClientTheme(html, version) {
-  if (version !== '1.12.2' && version !== '1.21.11') return { html, applied: 0 };
+  if (version !== '1.12.2' && version !== '1.21.11') return { html, applied: 0, splash: false };
   const { match, epw } = readAssets(html);
   const entry = 0x60 + 12 * 16;
   const offset = epw.readUInt32LE(entry + 4);
@@ -222,5 +226,5 @@ export async function applyOldClientTheme(html, version) {
   const themed = version === '1.12.2' ? themeLegacy(base, await lang1122()) : themeModern(base);
   const next = replaceSection(epw, 12, themed.epk);
   const output = writeAssets(html, match, next);
-  return { html: output, applied: themed.replaced, epk: themed.epk.length, epw: next.length };
+  return { html: output, applied: themed.applied, splash: themed.splash, epk: themed.epk.length, epw: next.length };
 }
