@@ -1,0 +1,141 @@
+diff --git a/README.md b/README.md
+index 43222ee..0115463 100644
+--- a/README.md
++++ b/README.md
+@@ -38,6 +38,16 @@ jar.
+   browser, so it cannot load Java bytecode from a jar.
+ - The import limit is 64 MB per jar.
+ 
++## Chat spammer
++
++Open the in-game Click GUI (**Right Shift**) and turn on **Chat Spammer**. Type the
++message, set the seconds between sends, then press **START**. The overlay opens chat
++with T, types the message, presses Enter and repeats until you press **STOP**, press
++**Ctrl+Shift+X**, press **Escape**, or close the panel. START waits two seconds before
++the first message, so you can return to the game. Ctrl+Shift+X also starts the spammer
++while you play, without leaving pointer lock. Keep the tab in front and stand in a world
++with chat closed. Many servers mute or kick for spam.
++
+ ## Upload with Vercel Drop (no Git)
+ 
+ 1. Run `npm ci` and then `npm run build:full`. This creates `dist/` with root-relative
+diff --git a/public/clients/lapis-client.css b/public/clients/lapis-client.css
+index fb33955..a259f10 100644
+--- a/public/clients/lapis-client.css
++++ b/public/clients/lapis-client.css
+@@ -944,3 +944,264 @@ button.lapis-btn:active {
+     display: none;
+   }
+ }
++
++/* ---------- chat spammer ---------- */
++
++#lapis-spammer {
++  position: fixed;
++  right: 12px;
++  bottom: 52px;
++  z-index: 2147483646;
++  display: none;
++  flex-direction: column;
++  width: min(292px, calc(100vw - 24px));
++  overflow: hidden;
++  pointer-events: auto;
++  border: 1px solid rgba(163, 189, 255, 0.5);
++  border-radius: 6px;
++  background:
++    radial-gradient(260px 120px at 12% 0%, rgba(70, 108, 230, 0.24), transparent 70%),
++    linear-gradient(165deg, rgba(10, 17, 34, 0.985), rgba(4, 8, 18, 0.995));
++  color: #dfe8ff;
++  font-family: ui-monospace, Menlo, Consolas, monospace;
++  box-shadow:
++    0 18px 44px rgba(0, 0, 0, 0.62),
++    inset 0 1px 0 rgba(255, 255, 255, 0.08);
++}
++
++#lapis-spammer.is-open {
++  display: flex;
++}
++
++.lapis-sp-head {
++  display: flex;
++  align-items: center;
++  gap: 6px;
++  padding: 7px 8px;
++  border-bottom: 1px solid rgba(163, 189, 255, 0.28);
++  background-color: #1c2f7d;
++  background-image: var(--lapis-texture), linear-gradient(135deg, rgba(49, 79, 190, 0.85), rgba(15, 26, 64, 0.9));
++  background-size: 44px 44px, auto;
++  background-blend-mode: soft-light, normal;
++}
++
++.lapis-sp-gem {
++  width: 9px;
++  height: 9px;
++  flex: none;
++  transform: rotate(45deg);
++  background: linear-gradient(135deg, #eaf1ff, #4d6dff 60%, #1a2f9a);
++  box-shadow: 0 0 8px rgba(111, 147, 255, 0.95);
++}
++
++.lapis-sp-title {
++  font-size: 8px;
++  letter-spacing: 0.1em;
++  color: #b9c9f7;
++  text-shadow: 0 1px 2px #000;
++}
++
++.lapis-sp-title b {
++  color: #fff;
++  font-weight: 700;
++  letter-spacing: 0.14em;
++}
++
++.lapis-sp-state {
++  margin-left: auto;
++  padding: 2px 5px;
++  border: 1px solid rgba(180, 200, 255, 0.26);
++  border-radius: 3px;
++  background: rgba(4, 8, 20, 0.4);
++  color: #9fb2e6;
++  font-size: 6px;
++  letter-spacing: 0.08em;
++  white-space: nowrap;
++}
++
++#lapis-spammer.is-running .lapis-sp-state {
++  border-color: rgba(255, 159, 176, 0.5);
++  color: #ffd6dc;
++}
++
++.lapis-sp-close {
++  display: grid;
++  place-items: center;
++  width: 18px;
++  height: 18px;
++  padding: 0;
++  border: 1px solid rgba(255, 123, 144, 0.34);
++  border-radius: 3px;
++  background: rgba(255, 123, 144, 0.1);
++  color: #ffd6dc;
++  font-size: 12px;
++  line-height: 1;
++  cursor: pointer;
++}
++
++.lapis-sp-close:hover {
++  background: rgba(255, 123, 144, 0.22);
++  color: #fff;
++}
++
++.lapis-sp-body {
++  display: flex;
++  flex-direction: column;
++  gap: 6px;
++  padding: 9px;
++}
++
++.lapis-sp-label {
++  font-size: 6px;
++  letter-spacing: 0.14em;
++  color: #7e8db6;
++}
