@@ -51,7 +51,7 @@ export const VERSIONS: EaglerVersion[] = [
     protocol: 'Eagler 1.21.11',
     pvn: null,
     release: 'u1 beta',
-    size: '46.6 MB local',
+    size: '47.7 MB local',
     clientFile: 'clients/eaglercraft-1.21.11.html',
     sourceUrl:
       'https://raw.githubusercontent.com/MilkDromedaStudios/all-of-eaglercraft/a2c27e7ef895e81996304aecdfa92cf2a36362d0/NX%20Eaglercraft%20Mobile%201.21.11%20WASM.html',
