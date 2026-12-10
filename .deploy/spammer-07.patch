@@ -1,0 +1,111 @@
++  spamInput.addEventListener('input', function () {
++    spamInput.classList.remove('is-error');
++  });
++  spamInput.addEventListener('change', saveSpamSettings);
++  spamInput.addEventListener('blur', saveSpamSettings);
++  spamDelay.addEventListener('change', saveSpamSettings);
++  /* The game listens for keys on window. Do not let typed settings reach it. */
++  spamPanel.addEventListener('keydown', function (event) {
++    event.stopPropagation();
++  });
++  spamPanel.addEventListener('keyup', function (event) {
++    event.stopPropagation();
++  });
++  spamPanel.addEventListener('keypress', function (event) {
++    event.stopPropagation();
++  });
++  spamInput.addEventListener('keydown', function (event) {
++    if (event.key !== 'Enter') return;
++    event.preventDefault();
++    event.stopPropagation();
++    if (spamRunning) stopSpam();
++    else startSpam();
++  });
++  document.addEventListener('visibilitychange', function () {
++    if (document.hidden) stopSpam();
++  });
++  window.addEventListener('pagehide', stopSpam);
++
+   /* Click GUI: categories on the left, switches on the right. Right Shift toggles it. */
+   var gui = document.createElement('div');
+   gui.id = 'lapis-clickgui';
+@@ -699,6 +1088,7 @@
+   }
+ 
+   function applyModules(persist) {
++    applySpammer();
+     root.classList.toggle('lapis-fullbright', modules.has('fullbright'));
+     var hudOn = modules.has('lapis-hud');
+     if (hudOn !== hudModuleApplied) {
+diff --git a/src/data/modules.ts b/src/data/modules.ts
+index 2e16573..2a07b75 100644
+--- a/src/data/modules.ts
++++ b/src/data/modules.ts
+@@ -76,6 +76,15 @@ export const MODULES: LapisModule[] = [
+     icon: 'message',
+     defaultOn: false,
+   },
++  {
++    id: 'chat-spammer',
++    name: 'Chat Spammer',
++    category: 'Utility',
++    description: 'Repeats a message in game chat on a timer. Set it up in the Click GUI.',
++    icon: 'message',
++    defaultOn: false,
++    badge: 'LIVE',
++  },
+   {
+     id: 'reach-display',
+     name: 'Reach Display',
+@@ -118,7 +127,12 @@ export const MODULES: LapisModule[] = [
+   },
+ ];
+ 
+-export const OVERLAY_MODULE_IDS: string[] = ['lapis-hud', 'fullbright', 'smooth-zoom'];
++export const OVERLAY_MODULE_IDS: string[] = [
++  'lapis-hud',
++  'fullbright',
++  'smooth-zoom',
++  'chat-spammer',
++];
+ 
+ export const MODULE_CATEGORIES: Array<'All' | ModuleCategory> = [
+   'All',
+diff --git a/src/lib/build.ts b/src/lib/build.ts
+index f5820d5..42b7fe8 100644
+--- a/src/lib/build.ts
++++ b/src/lib/build.ts
+@@ -161,7 +161,7 @@ export function manifestFor(record: BuildRecord, version: EaglerVersion) {
+     ),
+     notes: [
+       'The game runs in-page from a locally hosted, Lapis-modified copy of this Eaglercraft build. No redirect is used.',
+-      'Lapis overlay modules (HUD, Fullbright, Zoom) are applied by the local client overlay. Other modules stay in the build profile.',
++      'Lapis overlay modules (HUD, Fullbright, Zoom, Chat Spammer) are applied by the local client overlay. Other modules stay in the build profile.',
+       'Modrinth entries are catalogued in this build; Eaglercraft mod compatibility depends on the individual port.',
+       'Imported .jar mods are read from local files and kept in this browser. The browser client cannot execute Java bytecode, so these jars are catalogued, not loaded.',
+     ],
+diff --git a/src/screens/ModulesScreen.tsx b/src/screens/ModulesScreen.tsx
+index 5aaf6d9..ca38291 100644
+--- a/src/screens/ModulesScreen.tsx
++++ b/src/screens/ModulesScreen.tsx
+@@ -50,8 +50,9 @@ export function ModulesScreen({
+               Modules & <span className="outline-word">presets.</span>
+             </h1>
+             <p className="page-sub">
+-              Lapis modules travel with every build. HUD, Fullbright and Smooth Zoom are applied
+-              by the local overlay; the rest are stored in the profile for compatible ports.
++              Lapis modules travel with every build. HUD, Fullbright, Smooth Zoom and Chat
++              Spammer are applied by the local overlay; the rest are stored in the profile for
++              compatible ports.
+             </p>
+           </div>
+           <div className="active-badge">
+@@ -195,7 +196,7 @@ export function ModulesScreen({
+               <Icon name="refresh" size={13} /> Reset to default
+             </button>
+             <p className="aside-note">
+-              Three modules run in the Lapis overlay. The rest travel in your build profile;
++              Four modules run in the Lapis overlay. The rest travel in your build profile;
+               Eaglercraft mod support depends on the port.
+             </p>
+           </aside>
