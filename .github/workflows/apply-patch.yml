@@ -21,6 +21,7 @@ jobs:
         run: |
           set -euo pipefail
           cat .deploy/spammer-0*.patch > /tmp/spammer.patch
+          if [ -n "$(tail -c 1 /tmp/spammer.patch)" ]; then printf '\n' >> /tmp/spammer.patch; fi
           git apply --check /tmp/spammer.patch
           git apply /tmp/spammer.patch
           git config user.name "lapis2blue"
