@@ -81,4 +81,129 @@ export function launchUrlFor(
   },
 ): string {
   if (isJavaServer(server)) {
-    const params = new URLSearchParams({ server: server!.replace(/^java:\/\//i, '') })
+    const params = new URLSearchParams({ server: server!.replace(/^java:\/\//i, '') });
+    return `${JAVA_CLIENT_FILE}?${params.toString()}`;
+  }
+
+  const params = new URLSearchParams({
+    lapis: '1',
+    version: version.id,
+    build: buildId,
+    modules: moduleIds.join(','),
+    mods: String(modCount),
+    profile: username,
+  });
+  if (server) params.set('server', server);
+  if (version.lab) params.set('lab', '1');
+  return `${version.clientFile}?${params.toString()}`;
+}
+
+export function launchUrlForBuild(record: BuildRecord, version: EaglerVersion): string {
+  return launchUrlFor(version, {
+    buildId: record.id,
+    moduleIds: record.modules.map((module) => module.id),
+    modCount: record.mods.length,
+    username: record.username,
+    server: record.server || null,
+  });
+}
+
+function hashConfig(input: string): string {
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < input.length; index += 1) {
+    hash ^= input.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0).toString(16).toUpperCase().padStart(8, '0').slice(0, 6);
+}
+
+export function buildIdFor(
+  version: EaglerVersion,
+  moduleIds: string[],
+  modIds: string[],
+  server: string | null,
+): string {
+  return `LP-${hashConfig(
+    [version.id, [...moduleIds].sort().join(','), [...modIds].sort().join(','), server ?? ''].join('|'),
+  )}`;
+}
+
+export function makeBuildRecord({
+  version,
+  username,
+  server,
+  modules,
+  mods,
+  createdAt,
+}: {
+  version: EaglerVersion;
+  username: string;
+  server: string | null;
+  modules: LapisModule[];
+  mods: LibraryMod[];
+  createdAt?: number;
+}): BuildRecord {
+  const moduleIds = modules.map((module) => module.id);
+  const modIds = mods.map((mod) => mod.projectId);
+  const id = buildIdFor(version, moduleIds, modIds, server);
+
+  return {
+    id,
+    versionId: version.id,
+    username,
+    server: server ?? '',
+    createdAt: createdAt ?? Date.now(),
+    modules: modules.map((module) => ({ id: module.id, name: module.name })),
+    mods: mods.map((mod) => ({
+      projectId: mod.projectId,
+      slug: mod.slug,
+      title: mod.title,
+      author: mod.author,
+      ...(mod.source === 'jar'
+        ? {
+            source: 'jar' as const,
+            fileName: mod.fileName,
+            loader: mod.loader,
+          }
+        : {}),
+    })),
+  };
+}
+
+export function manifestFor(record: BuildRecord, version: EaglerVersion) {
+  return {
+    schema: 'lapis-client-build/v1',
+    generatedAt: new Date(record.createdAt).toISOString(),
+    build: {
+      id: record.id,
+      profile: record.username,
+      server: record.server || null,
+    },
+    client: {
+      version: version.id,
+      minecraft: version.minecraft,
+      engine: version.engine,
+      protocol: version.protocol,
+      pvn: version.pvn,
+      clientFile: version.clientFile,
+      sourceUrl: version.sourceUrl,
+      launchUrl: launchUrlForBuild(record, version),
+    },
+    modules: record.modules,
+    mods: record.mods.map((mod) =>
+      mod.source === 'jar'
+        ? { ...mod, fileUrl: null }
+        : { ...mod, projectUrl: `https://modrinth.com/mod/${mod.slug}` },
+    ),
+    notes: [
+      'The game runs in-page from a locally hosted, Lapis-modified copy of this Eaglercraft build. No redirect is used.',
+      'Every Lapis module runs live in the local client overlay. HUD and visual modules act on the game page; input modules send keys to the game.',
+      'Modrinth entries are catalogued in this build; Eaglercraft mod compatibility depends on the individual port.',
+      'Imported .jar mods are read from local files and kept in this browser. The browser client cannot execute Java bytecode, so these jars are catalogued, not loaded.',
+    ],
+  };
+}
+
+export function manifestFilename(record: BuildRecord, version: EaglerVersion): string {
+  return `lapis-${version.id.replace(/[^a-z0-9.]/gi, '-')}-${record.id.toLowerCase()}.json`;
+}
