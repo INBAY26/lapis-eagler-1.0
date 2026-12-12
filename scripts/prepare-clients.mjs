@@ -172,7 +172,7 @@ try {
     const zipPath = path.join(tempDir, `${build.version}.zip`);
     const extractDir = path.join(tempDir, build.version);
 
-    console.log(`Downloading Eaglercraft ${build.version}…');
+    console.log(`Downloading Eaglercraft ${build.version}…`);
     await download(build.url, zipPath);
 
     let sourcePath = zipPath;
