@@ -9,3 +9,7 @@ dist/
 .DS_Store
 /freebuff-sites-build/
 /sites-dist/
+# Downloaded by scripts/prepare-clients.mjs.
+/public/clients/wispcraft.js
+/scratch/
+/shots/

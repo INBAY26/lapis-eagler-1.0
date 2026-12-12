@@ -1,0 +1,16 @@
+Wispcraft add-on for Eaglercraft
+By Mercury Workshop — https://github.com/MercuryWorkshop/wispcraft
+
+Wispcraft's package.json declares the ISC license. The project does not publish
+a standalone LICENSE file at the time of writing:
+https://github.com/MercuryWorkshop/wispcraft/blob/main/package.json
+
+The bundle also contains third-party code with its own licenses.
+
+The bundled file is the Wispcraft 26.3 demo build by astrobunnystar:
+https://github.com/astrobunnystar/eaglercraft-wispcraft
+
+The epoxy TLS client is included in the bundle. At runtime the add-on contacts
+Microsoft, Xbox and Mojang for sign-in and profile data, Cloudflare DNS and
+crafthead.net for skins, Google Fonts for the settings UI, and the configured
+Wisp relay for game traffic.

@@ -2,8 +2,9 @@
 
 A Lapis-blue Eaglercraft launcher with every official build from 1.12.2 to 26.3, a separate
 1.21.11 community lab, a smooth mountain backdrop, a draggable skin preview, an in-game
-Click GUI (Right Shift), a Modrinth mod library and local `.jar` mod import. The game
-clients are stored in `clients/` and run in an in-page iframe, so nothing redirects away.
+Click GUI (Right Shift), a Modrinth mod library and a local `.jar` mod catalogue
+(metadata only). The game clients are stored in `clients/` and run in an in-page iframe,
+so nothing redirects away.
 
 > **Hosting note:** the generated clients are 22–75 MB each and live outside `public/`,
 > so `npm run build` produces a small launcher bundle and passes the Sites 25 MiB
@@ -16,7 +17,7 @@ clients are stored in `clients/` and run in an in-page iframe, so nothing redire
 
 ```bash
 npm ci
-npm run prepare-clients  # downloads the four game clients into clients/
+npm run prepare-clients  # downloads the four game clients and Wispcraft
 npm run dev              # http://localhost:3000; Vite serves clients/ too
 npm run build            # launcher only in dist/ (under the Sites 25 MiB limit)
 npm run build:full       # launcher plus clients/ in dist/ (GitHub Pages, Vercel)
@@ -47,6 +48,27 @@ with T, types the message, presses Enter and repeats until you press **STOP**, p
 the first message, so you can return to the game. Ctrl+Shift+X also starts the spammer
 while you play, without leaving pointer lock. Keep the tab in front and stand in a world
 with chat closed. Many servers mute or kick for spam.
+
+## Microsoft sign-in (Wispcraft)
+
+The 26.3 client includes Wispcraft, a community add-on for Microsoft sign-in and Java
+servers. Open the Click GUI (**Right Shift**) and press **MICROSOFT**.
+Sign in at <https://microsoft.com/link> with the code. In **Multiplayer → Direct
+Connect**, start a normal Java server with `java://` (for example
+`java://mc.hypixel.net`); Eaglercraft servers still use `wss://`.
+
+- The sign-in tokens stay in this browser's `localStorage`. Use **Remove account** on a
+  shared computer.
+- Game traffic goes through a Wisp relay (`wss://anura.pro/` by default). The relay can
+  see connection metadata. Some servers, including Hypixel, may flag proxy traffic; use
+  your account at your own risk.
+- The build downloads the 1.85 MB add-on and checks its SHA-256. The file is kept out
+  of the repository.
+- Wispcraft is by [Mercury Workshop](https://github.com/MercuryWorkshop/wispcraft).
+  The 26.3 demo bundle is by
+  [astrobunnystar](https://github.com/astrobunnystar/eaglercraft-wispcraft). Its
+  package declares ISC; the bundle also includes third-party code. The browser
+  client still cannot run `.jar` mods.
 
 ## Modules
 

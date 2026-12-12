@@ -1,0 +1,24 @@
+.lapis-cg-ms {
+  padding: 4px 8px;
+  border-radius: 3px;
+  border: 1px solid rgba(139, 169, 255, 0.4);
+  background: rgba(111, 147, 255, 0.16);
+  color: #eaf1ff;
+  font: 600 6.5px ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+
+.lapis-cg-ms:hover {
+  background: rgba(111, 147, 255, 0.3);
+  color: #fff;
+}
+
+.lapis-cg-ms:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+html.lapis-ms-open #lapis-overlay-root {
+  display: none !important;
+}
