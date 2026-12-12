@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://inbay26.github.io/lapis-eagler-1.0/sitemap.xml

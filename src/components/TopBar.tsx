@@ -1,5 +1,6 @@
-import { Gem, Avatar } from './Gem';
+import { Avatar } from './Gem';
 import { Icon } from './Icon';
+import { Logo } from './Logo';
 import { VERSION_RANGE } from '../data/versions';
 import type { TabId } from '../types';
 import { cx } from '../lib/utils';
@@ -36,7 +37,7 @@ export function TopBar({
     <header className="topbar">
       <button type="button" className="brand" onClick={() => onTab('play')} aria-label="Lapis Client home">
         <span className="brand-mark">
-          <Gem size={38} />
+          <Logo size={40} />
         </span>
         <span className="brand-text">
           <span className="brand-name">LAPIS CLIENT</span>

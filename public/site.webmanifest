@@ -1,0 +1,26 @@
+{
+  "name": "Lapis Client",
+  "short_name": "Lapis",
+  "description": "A Lapis-blue Eaglercraft launcher with official browser builds, 22 live in-game modules, a skin preview, Modrinth mods and local .jar import.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#04070f",
+  "theme_color": "#050810",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "./lapis-logo-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./lapis-logo-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

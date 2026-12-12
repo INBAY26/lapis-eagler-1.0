@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { BuildRecord, EaglerVersion } from '../types';
 import { MODULES } from '../data/modules';
@@ -7,6 +7,9 @@ import { Icon } from '../components/Icon';
 import { Avatar } from '../components/Gem';
 import { SkinPreview } from '../components/SkinPreview';
 import { cx } from '../lib/utils';
+import splashLines from '../data/splashes.json';
+
+const SPLASH_LINES = splashLines.map((line) => line.toUpperCase());
 
 interface PlayScreenProps {
   version: EaglerVersion;
@@ -52,6 +55,15 @@ export function PlayScreen({
   onGoBuilds,
 }: PlayScreenProps) {
   const [error, setError] = useState<string | null>(null);
+  const [splashIndex, setSplashIndex] = useState(0);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setSplashIndex((index) => (index + 1) % SPLASH_LINES.length);
+    }, 4200);
+    return () => window.clearInterval(timer);
+  }, []);
+
   const officialVersions = versions.filter((item) => !item.lab);
   const labVersions = versions.filter((item) => item.lab);
   const newestVersion = officialVersions[0] ?? versions[0];
@@ -173,10 +185,15 @@ export function PlayScreen({
 
       <div className="hero">
         <div className="hero-copy">
-          <span className="eyebrow">
-            <i className="live-dot" />
-            EAGLERCRAFT LAUNCHER · EST. 2026
-          </span>
+          <div className="hero-topline">
+            <span className="eyebrow">
+              <i className="live-dot" />
+              EAGLERCRAFT LAUNCHER · EST. 2026
+            </span>
+            <span className="hero-splash" key={splashIndex} aria-hidden="true">
+              {SPLASH_LINES[splashIndex]}
+            </span>
+          </div>
           <h1>
             <span className="hero-line-one">LAPIS</span>
             <span className="hero-line-two">CLIENT</span>

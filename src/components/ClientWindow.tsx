@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { BuildRecord, EaglerVersion } from '../types';
-import { Gem } from './Gem';
 import { Icon } from './Icon';
+import { Logo } from './Logo';
 import '../client-dock.css';
 
 export function ClientWindow({
@@ -111,7 +111,7 @@ export function ClientWindow({
         {!loaded && (
           <div className="client-loading">
             <span className="client-loading-gem">
-              <Gem size={54} />
+              <Logo size={54} />
             </span>
             <span className="client-loading-eyebrow">LAPIS CLIENT // LOCAL BOOT</span>
             <strong>Starting Eaglercraft {version.id}</strong>
