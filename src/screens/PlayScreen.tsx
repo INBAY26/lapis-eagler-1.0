@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { BuildRecord, EaglerVersion } from '../types';
 import { MODULES } from '../data/modules';
-import { normalizeServer, validateUsername } from '../lib/build';
+import { isJavaServer, normalizeServer, validateUsername } from '../lib/build';
 import { Icon } from '../components/Icon';
 import { Avatar } from '../components/Gem';
 import { SkinPreview } from '../components/SkinPreview';
@@ -10,6 +10,10 @@ import { cx } from '../lib/utils';
 import splashLines from '../data/splashes.json';
 
 const SPLASH_LINES = splashLines.map((line) => line.toUpperCase());
+const JAVA_PRESETS = [
+  { label: 'DONUT SMP', host: 'donutsmp.net' },
+  { label: 'MACE SMP', host: 'macesmp.net' },
+];
 
 interface PlayScreenProps {
   version: EaglerVersion;
@@ -115,6 +119,10 @@ export function PlayScreen({
     const normalized = normalizeServer(server);
     if (normalized.error) {
       setError(normalized.error);
+      return;
+    }
+    if (isJavaServer(normalized.url) && version.id !== '26.3') {
+      setError('Java servers use the 26.3 Java client. Select 26.3 first.');
       return;
     }
     setError(null);
@@ -298,7 +306,7 @@ export function PlayScreen({
 
         <label className="field">
           <span className="field-label">
-            SERVER LABEL
+            SERVER ADDRESS
             <span className="field-aside">OPTIONAL</span>
           </span>
           <span className={cx('field-input', error && 'has-error')}>
@@ -309,16 +317,42 @@ export function PlayScreen({
                 onServer(event.target.value);
                 setError(null);
               }}
-              placeholder="play.example.net or wss://..."
+              placeholder="donutsmp.net or wss://..."
               spellCheck={false}
               autoComplete="off"
               aria-label="Server address"
             />
           </span>
           <span className={cx('field-hint', error && 'is-error')}>
-            {error ?? 'Saved with the build. Join servers from the in-game multiplayer menu.'}
+            {error ?? 'wss:// joins an Eaglercraft server. A plain host or java:// opens the Java client.'}
           </span>
         </label>
+
+        <div className="java-presets" style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 9 }}>
+          <span className="field-label" style={{ width: '100%', margin: 0 }}>
+            REAL JAVA SERVERS
+            <span className="field-aside">26.3 JAVA</span>
+          </span>
+          {JAVA_PRESETS.map((preset) => (
+            <button
+              type="button"
+              className="mini-chip"
+              style={{ cursor: 'pointer' }}
+              key={preset.host}
+              onClick={() => {
+                onVersion('26.3');
+                onServer(`java://${preset.host}`);
+                setError(null);
+              }}
+            >
+              <Icon name="server" size={12} /> {preset.label}
+            </button>
+          ))}
+        </div>
+        <p className="field-hint" style={{ marginTop: 7 }}>
+          Java servers need a paid Minecraft: Java Edition account. The Java client opens Wispcraft
+          for sign-in; choose the server in Multiplayer after you sign in.
+        </p>
 
         <div className="launch-summary">
           <div className="summary-row">
