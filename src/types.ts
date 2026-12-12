@@ -38,7 +38,12 @@ export type IconName =
   | 'ghost'
   | 'camera-off'
   | 'alert'
-  | 'layers';
+  | 'target'
+  | 'layers'
+  | 'crosshair'
+  | 'scan'
+  | 'sword'
+  | 'hammer';
 
 export type VersionChannel = 'Latest' | 'Stable' | 'Legacy' | 'Community';
 
@@ -69,7 +74,22 @@ export type ModuleCategory =
   | 'Combat'
   | 'Visuals'
   | 'Utility'
+  | 'World'
+  | 'Bots'
+  | 'Exploits'
   | 'Cosmetic';
+
+export interface ModuleOption {
+  key: string;
+  label: string;
+  kind: 'select' | 'range';
+  values?: string[];
+  min?: number;
+  max?: number;
+  step?: number;
+  default: string | number;
+  unit?: string;
+}
 
 export interface LapisModule {
   id: string;
@@ -79,6 +99,7 @@ export interface LapisModule {
   icon: IconName;
   defaultOn: boolean;
   badge?: string;
+  options?: ModuleOption[];
 }
 
 export type ModSource = 'modrinth' | 'jar';

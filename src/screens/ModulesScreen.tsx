@@ -5,7 +5,6 @@ import {
   MODULES,
   MODULE_CATEGORIES,
   MODULE_PRESETS,
-  OVERLAY_MODULE_IDS,
   type ModulePreset,
 } from '../data/modules';
 import { Icon } from '../components/Icon';
@@ -50,9 +49,9 @@ export function ModulesScreen({
               Modules & <span className="outline-word">presets.</span>
             </h1>
             <p className="page-sub">
-              Lapis modules travel with every build. HUD, Fullbright, Smooth Zoom and Chat
-              Spammer are applied by the local overlay; the rest are stored in the profile for
-              compatible ports.
+              Every Lapis module runs live in the local Click GUI. HUD, visual and trainer
+              modules act on the game page, and bot modules send real keys and clicks. Open the
+              Click GUI with Right Shift to switch them and set their options in a session.
             </p>
           </div>
           <div className="active-badge">
@@ -105,7 +104,6 @@ export function ModulesScreen({
             <div className="module-grid">
               {visible.map((module) => {
                 const on = Boolean(modules[module.id]);
-                const overlay = OVERLAY_MODULE_IDS.includes(module.id);
                 return (
                   <article
                     className={cx('module-card', on && 'is-on')}
@@ -124,14 +122,7 @@ export function ModulesScreen({
                         </span>
                         <span className="module-cat">
                           {module.category.toUpperCase()}
-                          <span
-                            className={cx(
-                              'runtime-tag',
-                              overlay && 'runtime-tag--overlay',
-                            )}
-                          >
-                            {overlay ? 'OVERLAY' : 'PROFILE'}
-                          </span>
+                          <span className="runtime-tag runtime-tag--overlay">LIVE</span>
                         </span>
                       </div>
                       <Toggle
@@ -141,6 +132,15 @@ export function ModulesScreen({
                       />
                     </div>
                     <p className="module-desc">{module.description}</p>
+                    {module.options && module.options.length > 0 && (
+                      <div className="module-options" aria-label={`${module.name} settings`}>
+                        {module.options.map((option) => (
+                          <span className="module-option" key={option.key}>
+                            {option.label}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </article>
                 );
               })}
@@ -193,11 +193,11 @@ export function ModulesScreen({
             </div>
 
             <button type="button" className="btn btn-ghost reset-btn" onClick={onReset}>
-              <Icon name="refresh" size={13} /> Reset to default
+              <Icon name="refresh" size={13} /> Reset loadout
             </button>
             <p className="aside-note">
-              Four modules run in the Lapis overlay. The rest travel in your build profile;
-              Eaglercraft mod support depends on the port.
+              All {MODULES.length} modules run in the client overlay. Input modules send real
+              keys to the game, so keep the client tab in front.
             </p>
           </aside>
         </div>

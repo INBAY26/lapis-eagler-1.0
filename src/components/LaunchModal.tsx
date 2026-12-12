@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import type { BuildRecord, EaglerVersion } from '../types';
-import { OVERLAY_MODULE_IDS } from '../data/modules';
 import { Icon } from './Icon';
 
 export function LaunchModal({
@@ -14,10 +13,7 @@ export function LaunchModal({
   onClose: () => void;
   onEnter: () => void;
 }) {
-  const liveModules = build.modules.filter((module) =>
-    OVERLAY_MODULE_IDS.includes(module.id),
-  ).length;
-  const profileModules = build.modules.length - liveModules;
+  const liveModules = build.modules.length;
   const steps = [
     { label: 'Resolving local client', detail: `${version.id} · ${version.engine}` },
     {
@@ -26,9 +22,7 @@ export function LaunchModal({
     },
     {
       label: 'Attaching Lapis modules',
-      detail: build.modules.length
-        ? `${liveModules} live · ${profileModules} profile`
-        : 'none selected',
+      detail: liveModules ? `${liveModules} live in the client` : 'none selected',
     },
     {
       label: 'Indexing mod library',

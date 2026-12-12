@@ -48,6 +48,38 @@ the first message, so you can return to the game. Ctrl+Shift+X also starts the s
 while you play, without leaving pointer lock. Keep the tab in front and stand in a world
 with chat closed. Many servers mute or kick for spam.
 
+## Modules
+
+Right Shift opens the Click GUI. The catalogue has 22 live modules, so there are no
+profile-only switches. Modules with options show a chevron in the Click GUI; their
+settings apply at once and are saved in this browser.
+
+- HUD, Fullbright, No Hurt Tint, Block Outline, Particles+, Hit Marker, Smooth Zoom and
+  the Lapis Cape act on the game page.
+- Toggle Sprint, Toggle Sneak, Chat Spammer and Item Duper send real keyboard and mouse
+  input to the game.
+- Hitboxes draws a live frame at the crosshair. Aim Assist sends a soft counter-move to
+  the mouse while pointer lock is on; it does not pick targets. Reach draws a reach ruler.
+  Base Finder adds contrast and a scan sweep whose rings and grid follow its options.
+- PvP Bot takes over movement for practice: it strafes, W-taps and swings. Building Bot
+  runs a build rhythm of sneaks, movement and right clicks. They do not spawn enemies,
+  give you items or choose blocks for you. Run one bot at a time; both drive the same
+  movement keys and will fight for control if you switch on both.
+- Waypoints pins the direction you face with B and shows the bearing in the HUD.
+- Chat Tweaks keeps a timestamped panel of the messages you send.
+- Server MOTD reads the live MOTD, version and player count for the server label.
+- FPS Boost sets the game pixel ratio to 1× on high-DPI screens and trims overlay effects.
+  Turn it on in the launcher, or reload the client if a mid-game switch does not apply.
+- Toggle Sprint, Toggle Sneak, Smooth Zoom, Waypoints, Aim Assist and both bots need a
+  desktop browser with a keyboard. Smooth Zoom, Aim Assist and both bots also need
+  pointer lock.
+- The launcher and the Click GUI share the on/off state in `lapis.modules` and the option
+  values in `lapis.module-settings`.
+- A browser client cannot read game packets or world data, cannot change hit range or
+  item data, and cannot draw real entity boxes. The overlay only uses the page, the
+  canvas, network status and input events. Item Duper is a hotbar macro; its three methods
+  run different key and click sequences, but it does not create items.
+
 ## Upload with Vercel Drop (no Git)
 
 1. Run `npm ci` and then `npm run build:full`. This creates `dist/` with root-relative

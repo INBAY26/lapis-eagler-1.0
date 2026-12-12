@@ -190,7 +190,7 @@ export function App() {
 
   const resetModules = () => {
     setModules({ ...DEFAULT_MODULE_STATE });
-    pushToast('Modules reset to default', 'info');
+    pushToast('Loadout reset to default', 'info');
   };
 
   const addMod = (hit: ModrinthHit) => {

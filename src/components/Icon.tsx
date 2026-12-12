@@ -158,10 +158,42 @@ const PATHS: Record<IconName, ReactNode> = {
       <path d="M12 10v4M12 17h.01" />
     </>
   ),
+  target: (
+    <>
+      <circle cx="12" cy="12" r="7" />
+      <circle cx="12" cy="12" r="2" />
+      <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+    </>
+  ),
   layers: (
     <>
       <path d="m12 3 9 5-9 5-9-5 9-5Z" />
       <path d="m3 12 9 5 9-5M3 16l9 5 9-5" />
+    </>
+  ),
+  crosshair: (
+    <>
+      <circle cx="12" cy="12" r="7" />
+      <circle cx="12" cy="12" r="2" />
+      <path d="M12 2v5M12 17v5M2 12h5M17 12h5" />
+    </>
+  ),
+  scan: (
+    <>
+      <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" />
+      <circle cx="12" cy="12" r="3" />
+    </>
+  ),
+  sword: (
+    <>
+      <path d="m14 4 6-2-2 6-9 9-4 1 1-4 8-10Z" />
+      <path d="m5 19 3 3M4 20l-1 1" />
+    </>
+  ),
+  hammer: (
+    <>
+      <path d="m4 6 5-3 3 5-5 3-3-5Z" />
+      <path d="m10 11 9 9M13 8l6 6" />
     </>
   ),
 };

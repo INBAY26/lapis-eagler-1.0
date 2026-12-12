@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { BuildRecord, EaglerVersion } from '../types';
-import { MODULES, OVERLAY_MODULE_IDS } from '../data/modules';
+import { MODULES } from '../data/modules';
 import { normalizeServer, validateUsername } from '../lib/build';
 import { Icon } from '../components/Icon';
 import { Avatar } from '../components/Gem';
@@ -184,22 +184,21 @@ export function PlayScreen({
           <p className="hero-sub">
             {officialVersions.length} official browser builds in one tab —{' '}
             {officialVersions.map((item) => item.id).join(', ')} — plus a community lab{' '}
-            {labVersions[0]?.id ?? '1.21.11'} beta. Stack live overlay modules and profile
-            presets, browse Modrinth or import .jar mods, and launch a client that feels like yours.
+            {labVersions[0]?.id ?? '1.21.11'} beta. Stack live in-game modules and presets,
+            browse Modrinth or import .jar mods, and launch a client that feels like yours.
           </p>
           <div className="hero-badges">
             <span className="mini-chip">
               <Icon name="layers" size={12} /> {versions.length} hosted builds
             </span>
             <span className="mini-chip">
-              <Icon name="sparkles" size={12} /> {OVERLAY_MODULE_IDS.length} live modules
+              <Icon name="sparkles" size={12} /> {MODULES.length} live modules
             </span>
             <span className="mini-chip">
               <Icon name="puzzle" size={12} /> Modrinth + .jar library
             </span>
             <span className="mini-chip">
-              <Icon name="sliders" size={12} /> {MODULES.length - OVERLAY_MODULE_IDS.length}{' '}
-              profile presets
+              <Icon name="sliders" size={12} /> Click GUI on Right Shift
             </span>
           </div>
         </div>
