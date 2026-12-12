@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { BuildRecord, EaglerVersion } from '../types';
+import { isJavaServer } from '../lib/build';
 import { Icon } from './Icon';
 
 export function LaunchModal({
@@ -14,22 +15,34 @@ export function LaunchModal({
   onEnter: () => void;
 }) {
   const liveModules = build.modules.length;
-  const steps = [
-    { label: 'Resolving local client', detail: `${version.id} · ${version.engine}` },
-    {
-      label: 'Binding Eagler protocol',
-      detail: `${version.protocol}${version.pvn ? ` · PVN ${version.pvn}` : ''}`,
-    },
-    {
-      label: 'Attaching Lapis modules',
-      detail: liveModules ? `${liveModules} live in the client` : 'none selected',
-    },
-    {
-      label: 'Indexing mod library',
-      detail: build.mods.length ? `${build.mods.length} entries` : 'library empty',
-    },
-    { label: 'Composing build manifest', detail: build.id },
-  ];
+  const javaServer = isJavaServer(build.server);
+  const steps = javaServer
+    ? [
+        { label: 'Loading Wispcraft Java client', detail: 'Eaglercraft 26.3 · Wispcraft' },
+        {
+          label: 'Adding the server entry',
+          detail: build.server.replace(/^java:\/\//i, ''),
+        },
+        { label: 'Preparing Microsoft sign-in', detail: 'Paid Java account required' },
+        { label: 'Opening Wisp relay', detail: 'wss://anura.pro/' },
+        { label: 'Composing build manifest', detail: build.id },
+      ]
+    : [
+        { label: 'Resolving local client', detail: `${version.id} · ${version.engine}` },
+        {
+          label: 'Binding Eagler protocol',
+          detail: `${version.protocol}${version.pvn ? ` · PVN ${version.pvn}` : ''}`,
+        },
+        {
+          label: 'Attaching Lapis modules',
+          detail: liveModules ? `${liveModules} live in the client` : 'none selected',
+        },
+        {
+          label: 'Indexing mod library',
+          detail: build.mods.length ? `${build.mods.length} entries` : 'library empty',
+        },
+        { label: 'Composing build manifest', detail: build.id },
+      ];
   const [step, setStep] = useState(0);
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const modalRef = useRef<HTMLDivElement | null>(null);
@@ -94,10 +107,14 @@ export function LaunchModal({
         <span className="modal-eyebrow">
           <Icon name="terminal" size={12} /> LAPIS BUILD PIPELINE
         </span>
-        <h2 id="build-modal-title">{ready ? 'Build ready.' : 'Preparing client…'}</h2>
+        <h2 id="build-modal-title">
+          {ready ? (javaServer ? 'Java client ready.' : 'Build ready.') : 'Preparing client…'}
+        </h2>
         <p className="modal-sub">
           {version.id} · {version.codename} · {build.username}
-          {build.server ? ` · ${build.server.replace(/^wss?:\/\//, '')}` : ' · singleplayer'}
+          {build.server
+            ? ` · ${javaServer ? 'JAVA ' : ''}${build.server.replace(/^(?:wss?|java):\/\//, '')}`
+            : ' · singleplayer'}
         </p>
 
         <div className="build-log">
@@ -138,7 +155,7 @@ export function LaunchModal({
               </div>
             </div>
             <button type="button" className="btn btn-primary btn-enter" onClick={onEnter}>
-              Enter world
+              {javaServer ? 'Open Java client' : 'Enter world'}
               <Icon name="play" size={15} />
             </button>
             <div className="modal-actions modal-actions--single">
@@ -147,8 +164,9 @@ export function LaunchModal({
               </button>
             </div>
             <p className="modal-note">
-              The client boots inside Lapis from a locally hosted, modified Eaglercraft build. No
-              redirects and no new tab.
+              {javaServer
+                ? 'The Java client opens with Wispcraft. Sign in with a Microsoft account that owns Minecraft: Java Edition, then choose the server in Multiplayer. The Wisp relay carries the login handshake.'
+                : 'The client boots inside Lapis from a locally hosted, modified Eaglercraft build. No redirects and no new tab.'}
             </p>
           </div>
         ) : (
