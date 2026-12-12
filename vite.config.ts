@@ -64,7 +64,7 @@ function serveLocalClients() {
   };
 }
 
-export default defineConfif({
-  base: process.env.BASE_PATH ?? '/',
+export default defineConfig({
+  base: process.env.BASE_PATH || '/',
   plugins: [react(), serveLocalClients()],
 });
