@@ -1,39 +1,51 @@
-### Custom domain
+# Lapis Client
 
-`mc2browser-lapis.cc.cd` is connected to production but still shows
-`verification_required`. Its DNS provider returns NS records for the name instead of the
-CNAME and `_freebuff `TXT a record that Sites asks for. Only the domain owner can change
-that.
+Live at <https://inbay26.github.io/lapis-eagler-1.0/>. GitHub Pages is the default
+deployment; every push to `main` rebuilds it with `.github/workflows/pages.yml`.
 
-1. In **Sites → this site → Production → Domains**, copy the current CNAME target and
-   the `_freebuff.mc2browser-lapis.cc.cd` TXT value. Production must stay published, or
-   the domain stays offline even with correct DNS.
-2. At the DNS provider, remove the conflicting NS records, add the CNAME and the TXT
-   record, and set the CNAME to DNS-only if the provider proxies it.
-3. Run the panel's connection check, then wait for DNS and HTTPS (up to 24–48 hours)
-   before making the address primary.
+A Lapis-blue Eaglercraft launcher with every official build from 1.12.2 to 26.3, a separate
+1.21.11 community lab, an in-game Click GUI (Right Shift) and a local `.jar` catalogue.
+Clients run in an in-page iframe; nothing redirects away.
 
-Sites only accepts a subdomain, not an apex domain. Nothing in this build is
-hostname-bound — assets are root-absolute and client URLs relative — so it serves the
-same at any domain root.
+## Real Java servers (Donut SMP, Mace SMP)
 
-### Sites notes
+The launchpad has **DONUT SMP** and **MACE SMP** presets. They open the Wispcraft Java
+client, add the server in Wisp mode and open the sign-in panel. Type a plain host or
+`java://host` in **Server address**; use `wss://` for an Eaglercraft server.
 
-Each environment has its own R2 bucket, and only production is deployed; the preview
-environment has no bucket or build. Sites appends its analytics beacon to HTML
-navigations, so a browser copy of a client is the stored file plus that script; fetching
-the URL directly returns the exact stored bytes.
+- You need a Microsoft account that owns **Minecraft: Java Edition**. A Microsoft account
+  without Java ownership cannot join online-mode servers.
+- Sign in in the Wispcraft panel, then choose the server in **Multiplayer**. The relay
+  defaults to `wss://anura.pro/`; change it under **Wisp Settings** if needed.
+- The Java client is Eaglercraft 26.3. The server must accept 26.3.
+- The Java page is served locally from `clients/eaglercraft-26.3-java.html` with its
+  `assets.epk` and `sounds.epk`. It is the Wispcraft build by
+  [astrobunnystar](https://github.com/astrobunnystar/eaglercraft-wispcraft); the Lapis
+  launcher only adds the preset. It is not themed by Lapis.
 
-## Hosting limits
+## Run locally
 
-- The generated clients and Java assets are about 290 MB in total; the largest is
-  74.5 MiB. They are not committed. The Pages workflow downloads them, and the site artifact is under the
-  1 GB Pages limit.
-- GitHub Pages allows a 1 GB published site and a soft 100 GB/month bandwidth limit.
-  A full 26.3 load is 74.5 MiB, so that is roughly 1,300 loads per month.
-- Freebuff Sites and Cloudflare Pages cap a single static file at 25 MiB, so 26.3
-  (74.5 MiB), 26.2 (73.3 MiB) and 1.21.11 (46.6 MiB) cannot be plain static assets
-  there. This project gets around it on Freebuff Sites by serving the clients from R2
-  (see above); static-only hosts such as Cloudflare Pages still cannot take them.
-  The GitHub Pages deploy is the default for this reason.
-- Netlify Drop works best under 50 MB total and can stall on files over 10 MB.
+```bash
+npm ci
+npm run prepare-clients   # downloads the game clients, Java page and assets
+npm run dev               # http://localhost:3000
+npm run build:full        # launcher plus clients/ in dist/ (GitHub Pages)
+```
+
+`npm run build` makes a launcher-only bundle under the Sites 25 MiB limit. The generated
+files are about 290 MB in total and are not committed; `clients/` is ignored. Never upload
+them with the github.com uploader; it rejects files over 25 MiB.
+
+## Hosting
+
+GitHub Pages is the default: `.github/workflows/pages.yml` downloads the clients and
+publishes `dist/` on every push to `main`. Freebuff Sites serves the four official clients
+from R2; the Java page and its two `.epk` assets are only in the GitHub Pages artifact, so
+the Java presets do not work on the Sites deployment.
+
+## Credits
+
+Wispcraft is by [Mercury Workshop](https://github.com/MercuryWorkshop/wispcraft) (ISC).
+The 26.3 Wispcraft demo bundle and the Java page are by
+[astrobunnystar](https://github.com/astrobunnystar/eaglercraft-wispcraft). The browser
+client cannot run `.jar` mods; jars are catalogued as metadata only.
