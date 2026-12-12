@@ -12,6 +12,23 @@ const wispcraftAsset = path.join(root, 'public', 'clients', 'wispcraft.js');
 const wispcraftUrl = 'https://astrobunnystar.github.io/eaglercraft-wispcraft/wispcraft.js';
 const expectedWispcraftSha = '45388292d0326c44d6161b91da96e0f4a6c4f5c8b307abb75c84b2a81aa54642';
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lapis-clients-'));
+const javaClient = {
+  url: 'https://astrobunnystar.github.io/eaglercraft-wispcraft/play.html',
+  output: 'eaglercraft-26.3-java.html',
+  minBytes: 40_000_000,
+};
+const javaAssets = [
+  {
+    url: 'https://astrobunnystar.github.io/eaglercraft-wispcraft/assets.epk',
+    output: 'assets.epk',
+    minBytes: 6_000_000,
+  },
+  {
+    url: 'https://astrobunnystar.github.io/eaglercraft-wispcraft/sounds.epk',
+    output: 'sounds.epk',
+    minBytes: 20_000_000,
+  },
+];
 
 const builds = [
   {
@@ -95,6 +112,58 @@ async function ensureWispcraft() {
   }
 }
 
+/* The Java client is the Wispcraft-injected 26.3 build. Its ?server= helper installs a
+   java:// entry and opens sign-in. Keep the target in sessionStorage so the one sign-in
+   reload does not drop the server the player picked. */
+function patchJavaClient(html) {
+  const startMarker = '    var asked = /[?&]server=([^&]+)/.exec(location.search);';
+  const endMarker = '      dropQuickPlayParam();';
+  const start = html.indexOf(startMarker);
+  const end = start >= 0 ? html.indexOf(endMarker, start) : -1;
+  if (start < 0 || end < 0) {
+    throw new Error('Java client quick-play block changed; update the prepare script');
+  }
+  const replacement = `    var asked = /[?&]server=([^&]+)/.exec(location.search);
+    var stored = null;
+    try { stored = sessionStorage.getItem("lapis_java_server"); } catch (e) {}
+    if (!asked && !stored) return;
+    try {
+      var raw = asked ? decodeURIComponent(asked[1].replace(/\\+/g, " ")) : stored;
+      if (asked) { try { sessionStorage.setItem("lapis_java_server", raw); } catch (e) {} }
+      var target = armJavaEntry(raw);
+      armJavaQuickPlay(raw);
+      if (!target) addJavaServer(raw);
+      if (asked) dropQuickPlayParam();`;
+  return html.slice(0, start) + replacement + html.slice(end + endMarker.length);
+}
+
+async function prepareJavaClient() {
+  console.log('Downloading the Java-server client…');
+  const pagePath = path.join(outDir, javaClient.output);
+  await download(javaClient.url, pagePath);
+  let html = fs.readFileSync(pagePath, 'utf8');
+  if (Buffer.byteLength(html) < javaClient.minBytes) {
+    throw new Error(`Java client is truncated (${Buffer.byteLength(html)} bytes)`);
+  }
+  html = patchJavaClient(html);
+  if (!html.includes('lapis_java_server') || !html.includes('window.wispcraftArmJavaEntry')) {
+    throw new Error('Java client quick-play patch did not apply');
+  }
+  fs.writeFileSync(pagePath, html);
+
+  for (const asset of javaAssets) {
+    const destination = path.join(outDir, asset.output);
+    console.log(`Downloading Java client asset ${asset.output}…`);
+    await download(asset.url, destination);
+    if (fs.statSync(destination).size < asset.minBytes) {
+      throw new Error(`${asset.output} is truncated`);
+    }
+  }
+  console.log(
+    `  wrote ${javaClient.output} (${(Buffer.byteLength(html) / 1048576).toFixed(1)} MB) + ${javaAssets.length} assets`,
+  );
+}
+
 try {
   fs.mkdirSync(outDir, { recursive: true });
   if (builds.some((build) => build.wisp)) await ensureWispcraft();
@@ -103,7 +172,7 @@ try {
     const zipPath = path.join(tempDir, `${build.version}.zip`);
     const extractDir = path.join(tempDir, build.version);
 
-    console.log(`Downloading Eaglercraft ${build.version}…`);
+    console.log(`Downloading Eaglercraft ${build.version}…');
     await download(build.url, zipPath);
 
     let sourcePath = zipPath;
@@ -171,6 +240,8 @@ try {
     fs.writeFileSync(outputPath, html);
     console.log(`  wrote ${build.output} (${(html.length / 1048576).toFixed(1)} MB)`);
   }
+
+  await prepareJavaClient();
 } finally {
   fs.rmSync(tempDir, { recursive: true, force: true });
 }

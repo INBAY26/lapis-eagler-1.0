@@ -16,6 +16,11 @@ const files = fs.readdirSync(dir).filter((file) => file.endsWith('.html'));
 let total = 0;
 
 for (const file of files) {
+  if (file.endsWith('-java.html')) {
+    console.log(`  ${file}: Java client, theme not applied`);
+    continue;
+  }
+
   const full = path.join(dir, file);
   const html = fs.readFileSync(full, 'utf8');
   if (html.length < 1_000_000) continue;

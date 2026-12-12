@@ -21,14 +21,26 @@ function localClients(root: string) {
     if (request.method !== 'GET' && request.method !== 'HEAD') return next();
 
     const pathname = new URL(request.url ?? '/', 'http://localhost').pathname;
-    if (!pathname.startsWith('/clients/') || !pathname.endsWith('.html')) return next();
+    if (!pathname.startsWith('/clients/')) return next();
 
-    const file = path.join(root, 'clients', path.basename(pathname));
+    const name = path.basename(pathname);
+    if (!/\.(html|epk|epw|js|wasm|css|png|json)$/i.test(name)) return next();
+
+    const file = path.join(root, 'clients', name);
     if (!existsSync(file)) return next();
 
+    const ext = path.extname(name).toLowerCase();
+    const type =
+      ext === '.html'
+        ? 'text/html; charset=utf-8'
+        : ext === '.js'
+          ? 'application/javascript; charset=utf-8'
+          : ext === '.wasm'
+            ? 'application/wasm'
+            : 'application/octet-stream';
     const { size } = statSync(file);
     response.statusCode = 200;
-    response.setHeader('Content-Type', 'text/html; charset=utf-8');
+    response.setHeader('Content-Type', type);
     response.setHeader('Content-Length', size);
     response.setHeader('Cache-Control', 'no-store');
     if (request.method === 'HEAD') {
@@ -52,7 +64,7 @@ function serveLocalClients() {
   };
 }
 
-export default defineConfig({
-  base: process.env.BASE_PATH || '/',
+export default defineConfif({
+  base: process.env.BASE_PATH ?? '/',
   plugins: [react(), serveLocalClients()],
 });
