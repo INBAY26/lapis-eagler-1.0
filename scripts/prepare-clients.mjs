@@ -82,6 +82,9 @@ function fileSha(file) {
   return createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 }
 
+/* Wispcraft is served next to the client but is not loaded at boot. The overlay
+   loads this file only when you press MICROSOFT, so an add-on fault cannot stop
+   the game from starting. */
 async function ensureWispcraft() {
   if (fs.existsSync(wispcraftAsset) && fileSha(wispcraftAsset) === expectedWispcraftSha) return;
   console.log('Downloading Wispcraft…');
@@ -118,10 +121,7 @@ try {
     html = html.replace(/<title>[\s\S]*?<\/title>/gi, () => `<title>Lapis Client — Eaglercraft ${build.version}</title>`);
     // Relative paths keep the build working from a sub-path (e.g. a GitHub Pages
     // project site at /<repo>/), not just from the domain root.
-    const wispTags = build.wisp
-      ? `  <link rel="stylesheet" href="lapis-wispcraft.css" />\n  <script>try{if(!localStorage.getItem('wispcraft_wispurl'))localStorage.setItem('wispcraft_wispurl','wss://anura.pro/')}catch(e){}</script>\n  <script src="wispcraft.js"></script>\n`
-      : '';
-    const overlayTags = `  <link rel="stylesheet" href="lapis-client.css" />\n  <template id="lapis-boot-template">${bootMarkup(build.version, build.community)}</template>\n${wispTags}  <script src="lapis-client.js" data-lapis-build="${build.version}"></script>\n${build.wisp ? '  <script src="lapis-wispcraft.js"></script>\n' : ''}`;
+    const overlayTags = `  <link rel="stylesheet" href="lapis-client.css" />\n${build.wisp ? '  <link rel="stylesheet" href="lapis-wispcraft.css" />\n' : ''}  <template id="lapis-boot-template">${bootMarkup(build.version, build.community)}</template>\n  <script src="lapis-client.js" data-lapis-build="${build.version}"></script>\n${build.wisp ? '  <script src="lapis-wispcraft.js"></script>\n' : ''}`;
 
     if (/<head[^>]*>[\s\S]*?<script\b/i.test(html)) {
       html = html.replace(
@@ -149,16 +149,17 @@ try {
       ['overlay stylesheet once', (html.match(/lapis-client\.css/g) || []).length === 1],
       ['overlay before game script', overlayIndex > 0 && nextScriptIndex > overlayIndex],
       ['boot template before script', bootTemplateIndex > 0 && bootTemplateIndex < overlayIndex],
-      ['wispcraft relay default', !build.wisp || html.includes("localStorage.setItem('wispcraft_wispurl','wss://anura.pro/')")],
-      ['wispcraft script once', !build.wisp || (html.match(/src="wispcraft\.js"/g) || []).length === 1],
-      ['wispcraft before overlay', !build.wisp || html.indexOf('src="wispcraft.js"') < overlayIndex],
+      [
+        'wispcraft not loaded at boot',
+        !html.includes('src="wispcraft.js"') || !build.wisp,
+      ],
       ['wispcraft stylesheet once', !build.wisp || (html.match(/lapis-wispcraft\.css/g) || []).length === 1],
       ['wispcraft overlay once', !build.wisp || (html.match(/src="lapis-wispcraft\.js"/g) || []).length === 1],
       ['wispcraft overlay after lapis', !build.wisp || html.indexOf('src="lapis-wispcraft.js"') > overlayIndex],
       [
         'wispcraft only on 26.3',
         build.wisp ||
-          (!html.includes('src="wispcraft.js"') && !html.includes('src="lapis-wispcraft.js"')),
+          (!html.includes('src="lapis-wispcraft.js"') && !html.includes('src="wispcraft.js"')),
       ],
       ['title replaced', html.includes(`<title>Lapis Client — Eaglercraft ${build.version}</title>`)],
       ['community version marker', !build.community || /1\.21\.11/.test(html)],
