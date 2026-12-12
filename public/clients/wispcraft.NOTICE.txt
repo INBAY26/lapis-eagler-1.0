@@ -7,6 +7,10 @@ https://github.com/MercuryWorkshop/wispcraft/blob/main/package.json
 
 The bundle also contains third-party code with its own licenses.
 
+The Java-server page (clients/eaglercraft-26.3-java.html) is the same Wispcraft 26.3
+build by astrobunnystar. It is served locally with its assets.epk and sounds.epk; the
+Lapis overlay is not added to that page.
+
 The bundled file is the Wispcraft 26.3 demo build by astrobunnystar:
 https://github.com/astrobunnystar/eaglercraft-wispcraft
 
