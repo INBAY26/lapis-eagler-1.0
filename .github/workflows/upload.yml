@@ -1,0 +1,30 @@
+name: Upload source update
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download source
+        run: curl -fsSL -A "Mozilla/5.0" "https://tmpfiles.org/dl/1797035310.524ffa86ed12d0b9/wuAdO43oQJYl/source.tar.gz" -o /tmp/source.tar.gz
+
+      - name: Apply source
+        run: |
+          mkdir -p /tmp/source
+          tar -xzf /tmp/source.tar.gz -C /tmp/source
+          cp -a /tmp/source/. .
+          rm -f .github/workflows/upload.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Update Lapis Client modules and overlay"
+          git push
